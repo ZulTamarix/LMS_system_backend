@@ -19,6 +19,7 @@ return new class extends Migration
             $table->longText('crs_description');
             $table->string('crs_thumbnail');
             $table->string('crs_type');
+            $table->integer('crs_isPaid');
             $table->decimal('crs_price', 10, 2);
             $table->integer('crs_duration');
             $table->string('crs_status');

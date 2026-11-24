@@ -6,10 +6,16 @@ use App\Models\User\User;
 
 class UserService
 {
-    // 1) GET — fetch all
+    // 1c) GET — fetch all
     public function getAll()
     {
         return User::where('usr_role', 'user')->get();
+    }
+
+    // 1b) GET — fetch single user
+    public function getById(string $id)
+    {
+        return User::findOrFail($id);
     }
 
     // 2) POST — create

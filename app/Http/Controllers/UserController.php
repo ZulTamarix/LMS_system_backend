@@ -23,6 +23,14 @@ class UserController
             'data' => $this->userService->getAll()
         ]);
     }
+    
+    public function show(string $id)
+    {
+        return response()->json([
+            'status' => true,
+            'data' => $this->userService->getById($id)
+        ]);
+    }
 
     // 2) POST — create
     public function store(Request $request)
@@ -74,7 +82,8 @@ class UserController
             
             'usr_name'     => 'required|string|max:255',
             'usr_phoneNo'  => 'required|string|max:255',
-            'usr_email'    => 'required|email|max:255',
+            // 'usr_email'    => 'required|email|max:255',
+            'usr_email'    => 'required|max:255',
             'usr_company'  => 'required|string|max:255',
             'usr_username' => 'required|string|max:255',
             'usr_password' => 'required|string|min:6|max:255',
