@@ -11,10 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('user_payment', function (Blueprint $table) {
+        Schema::create('enrollment_payment', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('pym_usr_id')->nullable()->constrained('user')->onDelete('cascade');
-            $table->foreignId('pym_crs_id')->nullable()->constrained('course')->onDelete('cascade');
+            $table->foreignId('pym_erl_id')->constrained('enrollment')->cascadeOnDelete();
             $table->decimal('pym_price', 10, 2);
             $table->string('pym_paymentMethod');
             $table->string('pym_paymentNo');

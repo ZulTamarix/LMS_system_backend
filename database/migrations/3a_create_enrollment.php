@@ -11,10 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('user_course', function (Blueprint $table) {
-            $table->foreignId('usr_id')->constrained('user')->cascadeOnDelete();
-            $table->foreignId('crs_id')->constrained('course')->cascadeOnDelete();
-            $table->primary(['usr_id', 'crs_id']);
+        Schema::create('enrollment', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('erl_usr_id')->constrained('user')->cascadeOnDelete();
+            $table->foreignId('erl_crs_id')->constrained('course')->cascadeOnDelete();
+            $table->integer('erl_progress');
+            $table->string('erl_status');
             
             $table->timestamps();
         });
@@ -25,6 +27,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('user_course');
+        Schema::dropIfExists('enrollment');
     }
 };

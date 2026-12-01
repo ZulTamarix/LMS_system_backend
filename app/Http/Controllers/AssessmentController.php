@@ -16,12 +16,23 @@ class AssessmentController
     }
 
     // 1a) GET — fetch all
-    public function index()
+    public function index(Request $request)
     {
-        return response()->json([
-            'status' => true,
-            'data' => $this->assessmentService->with_course_question()
-        ]);
+        $switch = $request->input('switch');
+        $usr_id = $request->input('usr_id');
+
+        if($switch == 'staff') {
+            return response()->json([
+                'status' => true,
+                'data' => $this->assessmentService->with_enrollment($usr_id)
+            ]);
+        }
+        else if($switch == 'admin') {
+            return response()->json([
+                'status' => true,
+                'data' => $this->assessmentService->with_course_question()
+            ]);
+        }
     }
 
     // 2) POST — create
@@ -29,12 +40,13 @@ class AssessmentController
     {
         try {
             $validated = $request->validate([
-                'asm_crs_id'          => 'required|integer',
-                'asm_title'           => 'required|string|max:255',
-                'asm_totalQuestion'   => 'required|integer|min:1',
-                'asm_timeLimit'           => 'required|integer|min:1',
-                'asm_status'          => 'required|string|in:active,inactive',
-                'asm_score'           => 'required|numeric|min:0',
+                'asm_crs_id'             => 'required|integer',
+                'asm_title'              => 'required|string|max:255',
+                'asm_question_total'     => 'required|integer|min:1',
+                'asm_question_required'  => 'required|integer|min:1',
+                'asm_timeLimit'          => 'required|integer|min:1',
+                'asm_status'             => 'required|string|in:active,inactive',
+                'asm_score'              => 'required|numeric|min:0',
             ]);
 
             // Send to service
@@ -57,12 +69,13 @@ class AssessmentController
     public function update(Request $request, string $id)
     {
         $validated = $request->validate([
-            'asm_crs_id'          => 'required|integer',
-            'asm_title'           => 'required|string|max:255',
-            'asm_totalQuestion'   => 'required|integer|min:1',
-            'asm_timeLimit'           => 'required|integer|min:1',
-            'asm_status'          => 'required|string|in:active,inactive',
-            'asm_score'           => 'required|numeric|min:0',
+            'asm_crs_id'             => 'required|integer',
+            'asm_title'              => 'required|string|max:255',
+            'asm_question_total'     => 'required|integer|min:1',
+            'asm_question_required'  => 'required|integer|min:1',
+            'asm_timeLimit'          => 'required|integer|min:1',
+            'asm_status'             => 'required|string|in:active,inactive',
+            'asm_score'              => 'required|numeric|min:0',
         ]);
 
         $assessment = $this->assessmentService->update($id, $validated);

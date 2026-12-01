@@ -1,0 +1,177 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Services\EnrollmentService;
+use App\Services\FileService;
+use App\Services\MaterialService;
+use App\Services\AssessmentService;
+use App\Services\ScoreService;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+
+class EnrollmentController
+{
+    protected $enrollmentService;
+
+    protected $fileService;
+    protected $materialService;
+
+    protected $assessmentService;
+    protected $scoreService;
+
+    public function __construct (
+                                    EnrollmentService $enrollmentService, 
+                                    
+                                    FileService $fileService,
+                                    MaterialService $materialService,
+
+                                    AssessmentService $assessmentService,
+                                    ScoreService $scoreService,
+                                )
+    {
+        $this->enrollmentService    = $enrollmentService;
+        $this->fileService          = $fileService;
+        $this->materialService      = $materialService;
+        $this->assessmentService    = $assessmentService;
+        $this->scoreService         = $scoreService;
+    }
+
+    // 1) GET — fetch all
+    public function index()
+    {
+        return response()->json([
+            'status' => true,
+            'data' => $this->enrollmentService->getAll()
+        ]);
+    }
+
+    // 2) POST — create
+    public function store(Request $request)
+    {
+        try {
+            $validated = $request->validate([
+                'erl_usr_id' => 'required|integer',
+                'erl_crs_id' => 'required|integer',
+            ]);
+
+            $validated['erl_progress'] = 0;
+            $validated['erl_status'] = 'phase_1';
+
+            $result = DB::transaction(function () use ($validated) {
+
+                // 1. Create enrollment
+                $enrollment = $this->enrollmentService->create($validated);
+
+               // 2. Get files belonging to this course
+                $files = $this->fileService->where_courseId($validated['erl_crs_id']);
+
+                // 3. Create score records for each file
+                foreach ($files as $file) {
+
+                    $materialData = [
+                        'mat_erl_id' => $enrollment->id,
+                        'mat_fil_id' => $file->id,
+                        'mat_status' => 'pending'
+                    ];
+
+                    // Send to service
+                    $this->materialService->create($materialData);
+
+                }
+
+                return $enrollment;
+            });
+
+            return response()->json([
+                'status' => true,
+                'data' => $result
+            ], 201);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'data' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    // 3) PUT — update
+    public function update(Request $request, string $id)
+    {
+        $switch = $request->input('switch');
+
+        $validated = $request->validate([
+            'fil_id'        => 'nullable|integer',
+            'crs_id'        => 'nullable|integer',
+            'usr_id'        => 'nullable|integer',
+            'erl_progress'  => 'nullable|integer',
+        ]);
+
+        // a. update progress
+        if ($switch == 'progress') {
+            $result = DB::transaction(function () use ($validated, $id) {
+
+                // a. Send to service
+                $enrollment = $this->enrollmentService->update($id, $validated);
+                
+                // b. Update 'enrollment_material' status based on 'fil_id'
+                $this->materialService->updateStatus(
+                    $validated['fil_id'],
+                    'completed'
+                );
+
+                return $enrollment;
+            });
+        }
+        // b. update status
+        else if ($switch == 'status') {
+            
+            // if 1 fail, all fail
+            $result = DB::transaction(function () use ($validated, $id) {
+                
+                // 1. Update enrollment status
+                    $validated['erl_status'] = 'phase_2';
+                    $enrollment = $this->enrollmentService->update($id, $validated);
+
+                // 2. Create data for 'score' tabel based on course
+                    // a. Get assessments belonging to this course
+                    $assessments = $this->assessmentService->where_courseId($validated['crs_id']);
+                    // b. Create score records for each assessment
+                    foreach ($assessments as $assessment) {
+
+                        $scoreData = [
+                            'scr_usr_id' => $validated['usr_id'],
+                            'scr_asm_id' => $assessment->id,
+                            'scr_attempt' => 3,
+                            'scr_score' => 0,
+                            'scr_status' => 'pending'
+                        ];
+
+                        // Send to service
+                        $this->scoreService->create($scoreData);
+
+                    }
+
+                return $enrollment;
+            });
+        }
+
+        return response()->json([
+            'status' => true,
+            'data' => $result
+        ], 201);
+    }
+
+    // 4) DELETE — delete
+    public function destroy(string $id)
+    {
+        $this->enrollmentService->delete($id);
+
+        return response()->json([
+            'message' => 'Enrollment deleted successfully'
+        ]);
+    }
+}

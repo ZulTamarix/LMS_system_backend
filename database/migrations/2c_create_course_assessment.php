@@ -15,10 +15,11 @@ return new class extends Migration
             $table->id();
             $table->foreignId('asm_crs_id')->nullable()->constrained('course')->onDelete('cascade');
             $table->string('asm_title');
-            $table->string('asm_totalQuestion');
-            $table->string('asm_timeLimit');
+            $table->integer('asm_question_total');
+            $table->integer('asm_question_required');
+            $table->integer('asm_timeLimit');
             $table->string('asm_status');
-            $table->string('asm_score');
+            $table->integer('asm_score');
             $table->timestamps();
         });
     }

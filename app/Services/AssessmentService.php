@@ -2,7 +2,11 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\Log;
+
 use App\Models\Course\Assessment;
+use App\Models\Enrollment\Enrollment;
+use App\Models\Enrollment\Score;
 
 class AssessmentService
 {
@@ -16,6 +20,21 @@ class AssessmentService
     {
         return Assessment::with('course', 'questions')->get();
     }
+    // 1c) Get assessment based on 'course'
+    public function where_courseId(string $courseId)
+    {
+        return Assessment::where('asm_crs_id', $courseId)->get();
+    }
+    // 1d) For enrolled course
+    public function with_enrollment(string $usr_id)
+    {
+        $asm_id = Score::where('scr_usr_id', $usr_id)
+            ->pluck('scr_asm_id');
+
+        return Assessment::with('course', 'questions', 'score')->whereIn('id', $asm_id)->get();
+    }
+
+
 
     // 2) POST — create
     public function create(array $data)

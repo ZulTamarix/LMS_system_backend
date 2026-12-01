@@ -7,8 +7,11 @@ use Illuminate\Database\Seeder;
 
 use App\Models\User\User;
 use App\Models\Course\Course;
+use App\Models\Course\File;
 use App\Models\Course\Assessment;
 use App\Models\Course\Question;
+use App\Models\Enrollment\Enrollment;
+use App\Models\Enrollment\Material;
 
 
 class DatabaseSeeder extends Seeder
@@ -26,15 +29,23 @@ class DatabaseSeeder extends Seeder
             ['usr_role' => 'user',  'usr_name' => 'Michael Tan', 'usr_phoneNo' => '0145678901', 'usr_email' => 'michael@gmail.com', 'usr_company' => 'TechPro Sdn Bhd',             'usr_username' => 'michaeltan', 'usr_password' => bcrypt('abc123'), 'usr_status' => 'active', 'created_at' => now(), 'updated_at' => now()],
         ]);
         Course::insert([
-            ['crs_title' => 'Web Development Fundamentals', 'crs_isPaid' => 1,  'crs_code' => 'WEB101',     'crs_category' => 'Programming', 'crs_thumbnail' => 'web-development.jpg', 'crs_type' => 'online', 'crs_price' => 199.00, 'crs_duration' => 30, 'crs_status' => 'active', 'crs_description' => 'Learn the fundamentals of HTML, CSS, JavaScript and web development.', 'created_at' => now(), 'updated_at' => now()],
-            ['crs_title' => 'Introduction to Laravel',      'crs_isPaid' => 1,  'crs_code' => 'LAR201',     'crs_category' => 'Programming', 'crs_thumbnail' => 'laravel-course.jpg', 'crs_type' => 'online', 'crs_price' => 299.00, 'crs_duration' => 45, 'crs_status' => 'active', 'crs_description' => 'Learn Laravel framework, routing, controllers, models and database management.', 'created_at' => now(), 'updated_at' => now()],
-            ['crs_title' => 'Basic of Godot',               'crs_isPaid' => 0,  'crs_code' => 'FREE-123',   'crs_category' => 'Programming', 'crs_thumbnail' => 'uiux-design.jpg', 'crs_type' => 'physical', 'crs_price' => 0, 'crs_duration' => 20, 'crs_status' => 'active', 'crs_description' => 'Understand UI/UX principles, wireframing, prototyping and user experience design.', 'created_at' => now(), 'updated_at' => now()],
-            ['crs_title' => 'UI/UX Design Essentials',      'crs_isPaid' => 1,  'crs_code' => 'DES301',     'crs_category' => 'Design',      'crs_thumbnail' => 'uiux-design.jpg', 'crs_type' => 'physical', 'crs_price' => 150.00, 'crs_duration' => 20, 'crs_status' => 'active', 'crs_description' => 'Understand UI/UX principles, wireframing, prototyping and user experience design.', 'created_at' => now(), 'updated_at' => now()],
+            ['crs_title' => 'Web Development Fundamentals', 'crs_isPaid' => 1, 'crs_code' => 'WEB101', 'crs_category' => 'Programming', 'crs_thumbnail' => 'Thumbnail/thumbnail_sample_1.jpg', 'crs_type' => 'online', 'crs_price' => 199.00, 'crs_duration' => 30, 'crs_status' => 'active', 'crs_description' => "Learn the fundamentals of HTML, CSS and JavaScript.\nExplore how websites are structured and developed.\nUnderstand responsive design and modern web practices.\nBuild your own interactive website from scratch.", 'created_at' => now(), 'updated_at' => now()],
+            ['crs_title' => 'Introduction to Laravel', 'crs_isPaid' => 1, 'crs_code' => 'LAR201', 'crs_category' => 'Programming', 'crs_thumbnail' => 'Thumbnail/thumbnail_sample_2.jpg', 'crs_type' => 'online', 'crs_price' => 299.00, 'crs_duration' => 45, 'crs_status' => 'active', 'crs_description' => "Get started with the Laravel PHP framework.\nLearn routing, controllers and model relationships.\nExplore database migrations and Eloquent ORM.\nBuild secure and scalable web applications.", 'created_at' => now(), 'updated_at' => now()],
+            ['crs_title' => 'Basic of Godot', 'crs_isPaid' => 0, 'crs_code' => 'FREE-123', 'crs_category' => 'Programming', 'crs_thumbnail' => 'Thumbnail/thumbnail_sample_3.jpg', 'crs_type' => 'physical', 'crs_price' => 0, 'crs_duration' => 20, 'crs_status' => 'active', 'crs_description' => "Discover the basics of the Godot game engine.\nLearn about scenes, nodes and game objects.\nCreate player movement and basic game mechanics.\nDevelop your first simple 2D platformer game.", 'created_at' => now(), 'updated_at' => now()],
+            ['crs_title' => 'UI/UX Design Essentials', 'crs_isPaid' => 1, 'crs_code' => 'DES301', 'crs_category' => 'Design', 'crs_thumbnail' => 'Thumbnail/thumbnail_sample_4.jpg', 'crs_type' => 'physical', 'crs_price' => 150.00, 'crs_duration' => 20, 'crs_status' => 'inactive', 'crs_description' => "Learn the fundamentals of user interface design.\nUnderstand user experience and design principles.\nExplore wireframing and interactive prototyping.\nCreate user-friendly and visually appealing designs.", 'created_at' => now(), 'updated_at' => now()],
+        ]);
+        File::insert([
+            ['fil_crs_id' => 1, 'fil_file' => 'File/pdf_sample_1.pdf',   'fil_order' => 1,    'fil_title' => 'React Fundamentals',        'fil_description' => 'Introduction to React, including components, props, state management and JSX basics.',    'fil_type' => 'pdf',    'fil_size' => 25271,    'fil_duration' => 0,    'fil_isRequired' => 1, 'fil_status' => 'active', 'created_at' => now(), 'updated_at' => now()],
+            ['fil_crs_id' => 1, 'fil_file' => 'File/pdf_sample_2.pdf',   'fil_order' => 2,    'fil_title' => 'React Fundamentals',        'fil_description' => 'Introduction to React, including components, props, state management and JSX basics.',    'fil_type' => 'pdf',    'fil_size' => 25271,    'fil_duration' => 0,    'fil_isRequired' => 1, 'fil_status' => 'active', 'created_at' => now(), 'updated_at' => now()],
+            ['fil_crs_id' => 1, 'fil_file' => 'File/video_sample_1.mp4', 'fil_order' => 3,    'fil_title' => 'Understanding React Hooks', 'fil_description' => 'Learn how to use useState, useEffect and other React hooks through practical examples.',  'fil_type' => 'video',  'fil_size' => 17867191, 'fil_duration' => 492,  'fil_isRequired' => 1, 'fil_status' => 'active', 'created_at' => now(), 'updated_at' => now()],
+            ['fil_crs_id' => 2, 'fil_file' => 'File/video_sample_2.mp4', 'fil_order' => 4,    'fil_title' => 'Understanding React Hooks', 'fil_description' => 'Learn how to use useState, useEffect and other React hooks through practical examples.',  'fil_type' => 'video',  'fil_size' => 17867191, 'fil_duration' => 492,  'fil_isRequired' => 1, 'fil_status' => 'active', 'created_at' => now(), 'updated_at' => now()],
+            ['fil_crs_id' => 2, 'fil_file' => 'File/pdf_sample_1.pdf',   'fil_order' => 1,    'fil_title' => 'React Fundamentals',        'fil_description' => 'Introduction to React, including components, props, state management and JSX basics.',    'fil_type' => 'pdf',    'fil_size' => 25271,    'fil_duration' => 0,    'fil_isRequired' => 1, 'fil_status' => 'active', 'created_at' => now(), 'updated_at' => now()],
+            ['fil_crs_id' => 3, 'fil_file' => 'File/video_sample_1.mp4', 'fil_order' => 1,    'fil_title' => 'React Fundamentals',        'fil_description' => 'Introduction to React, including components, props, state management and JSX basics.',    'fil_type' => 'pdf',    'fil_size' => 25271,    'fil_duration' => 0,    'fil_isRequired' => 1, 'fil_status' => 'active', 'created_at' => now(), 'updated_at' => now()],
         ]);
         Assessment::insert([
-            ['asm_crs_id' => 1, 'asm_title' => 'Web Development - Quiz 1',              'asm_totalQuestion' => '5', 'asm_timeLimit' => '30', 'asm_status' => 'active', 'asm_score' => '100', 'created_at' => now(), 'updated_at' => now()],
-            ['asm_crs_id' => 1, 'asm_title' => 'Web Development - Final Assessment',    'asm_totalQuestion' => '3', 'asm_timeLimit' => '60', 'asm_status' => 'active', 'asm_score' => '80', 'created_at' => now(), 'updated_at' => now()],
-            ['asm_crs_id' => 2, 'asm_title' => 'Laravel Fundamentals - Quiz 1',         'asm_totalQuestion' => '1', 'asm_timeLimit' => '45', 'asm_status' => 'active', 'asm_score' => '30', 'created_at' => now(), 'updated_at' => now()],
+            ['asm_crs_id' => 1, 'asm_title' => 'Web Development - Quiz 1',              'asm_question_total' => '5', 'asm_question_required' => '4', 'asm_timeLimit' => '30', 'asm_status' => 'active',     'asm_score' => '100', 'created_at' => now(), 'updated_at' => now()],
+            ['asm_crs_id' => 1, 'asm_title' => 'Web Development - Final Assessment',    'asm_question_total' => '3', 'asm_question_required' => '2', 'asm_timeLimit' => '60', 'asm_status' => 'inactive',   'asm_score' => '80', 'created_at' => now(), 'updated_at' => now()],
+            ['asm_crs_id' => 2, 'asm_title' => 'Laravel Fundamentals - Quiz 1',         'asm_question_total' => '1', 'asm_question_required' => '1', 'asm_timeLimit' => '45', 'asm_status' => 'active',     'asm_score' => '30', 'created_at' => now(), 'updated_at' => now()],
         ]);
         Question::insert([
             // Assessment ID 1 (5 questions)
@@ -48,10 +59,26 @@ class DatabaseSeeder extends Seeder
             ['qst_asm_id' => 2, 'qst_order' => '1', 'qst_question' => 'Which command starts a Laravel development server?', 'qst_option_A' => 'php artisan start', 'qst_option_B' => 'php artisan serve', 'qst_option_C' => 'php artisan run', 'qst_option_D' => 'php artisan launch', 'qst_answer' => 'B', 'created_at' => now(), 'updated_at' => now()],
             ['qst_asm_id' => 2, 'qst_order' => '2', 'qst_question' => 'Which file contains Laravel environment variables?', 'qst_option_A' => 'config.php', 'qst_option_B' => 'web.php', 'qst_option_C' => '.env', 'qst_option_D' => 'artisan.php', 'qst_answer' => 'C', 'created_at' => now(), 'updated_at' => now()],
             ['qst_asm_id' => 2, 'qst_order' => '3', 'qst_question' => 'Which Artisan command creates a model?', 'qst_option_A' => 'php artisan make:model', 'qst_option_B' => 'php artisan create:model', 'qst_option_C' => 'php artisan model:new', 'qst_option_D' => 'php artisan generate:model', 'qst_answer' => 'A', 'created_at' => now(), 'updated_at' => now()],
-
-            // Assessment ID 3 (1 question)
-            // ['qst_asm_id' => 3, 'qst_order' => '1', 'qst_question' => 'Which command is used to create a Laravel controller?', 'qst_option_A' => 'php artisan make:model', 'qst_option_B' => 'php artisan make:migration', 'qst_option_C' => 'php artisan make:controller', 'qst_option_D' => 'php artisan make:middleware', 'qst_answer' => 'C', 'created_at' => now(), 'updated_at' => now()],
         ]);
+        Enrollment::insert([
+            ['erl_usr_id' => 2, 'erl_crs_id' => 1, 'erl_progress' => 0, 'erl_status' => 'phase_1',  'created_at' => now(), 'updated_at' => now()],
+            ['erl_usr_id' => 2, 'erl_crs_id' => 2, 'erl_progress' => 0, 'erl_status' => 'phase_1',  'created_at' => now(), 'updated_at' => now()],
+            ['erl_usr_id' => 3, 'erl_crs_id' => 2, 'erl_progress' => 0, 'erl_status' => 'phase_1',  'created_at' => now(), 'updated_at' => now()],
+        ]);
+        
+        Material::insert([
+            ['mat_erl_id' => 1, 'mat_fil_id' => 1, 'mat_status' => 'pending', 'created_at' => now(), 'updated_at' => now()],
+            ['mat_erl_id' => 1, 'mat_fil_id' => 2, 'mat_status' => 'pending', 'created_at' => now(), 'updated_at' => now()],
+            ['mat_erl_id' => 1, 'mat_fil_id' => 3, 'mat_status' => 'pending', 'created_at' => now(), 'updated_at' => now()],
+           
+            ['mat_erl_id' => 2, 'mat_fil_id' => 4, 'mat_status' => 'pending', 'created_at' => now(), 'updated_at' => now()],
+            ['mat_erl_id' => 2, 'mat_fil_id' => 5, 'mat_status' => 'pending', 'created_at' => now(), 'updated_at' => now()],
+
+            ['mat_erl_id' => 3, 'mat_fil_id' => 1, 'mat_status' => 'pending', 'created_at' => now(), 'updated_at' => now()],
+            ['mat_erl_id' => 3, 'mat_fil_id' => 2, 'mat_status' => 'pending', 'created_at' => now(), 'updated_at' => now()],
+            ['mat_erl_id' => 3, 'mat_fil_id' => 3, 'mat_status' => 'pending', 'created_at' => now(), 'updated_at' => now()],
+        ]);
+
 
     }
 }

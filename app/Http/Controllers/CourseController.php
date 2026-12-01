@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\CourseService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class CourseController
 {
@@ -16,31 +17,47 @@ class CourseController
     }
 
     // 1) GET — fetch all
-    public function index()
+    public function index(Request $request)
     {
-        return response()->json([
-            'status' => true,
-            'data' => $this->courseService->getAll()
-        ]);
+        $switch = $request->input('switch');
+        $extra = $request->input('extra');
+        $usr_id = $request->input('usr_id');
+
+        if($switch == 'staff') {
+                
+            return response()->json([
+                'status' => true,
+                'data' => $this->courseService->with_enrollment($usr_id, $extra)
+            ]);
+        }
+        else if ($switch == 'admin') {
+
+            return response()->json([
+                'status' => true,
+                'data' => $this->courseService->with_file()
+            ]);
+        }
     }
 
     // 2) POST — create
     public function store(Request $request)
     {
-        Log::info($request);
         try {
             $validated = $request->validate([
                 'crs_title'       => 'required|string|max:255',
                 'crs_code'        => 'required|string|max:255',
                 'crs_category'    => 'required|string|max:255',
                 'crs_description' => 'required|string',
-                'crs_thumbnail'   => 'required|string|max:255',
+                'crs_thumbnail'   => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
                 'crs_type'        => 'required|string|max:255',
                 'crs_price'       => 'required|numeric|min:0',
                 'crs_duration'    => 'required|integer',
                 'crs_status'      => 'required|string',
             ]);
             
+            // Upload file to storage/app/public/Thumbnail
+            $validated['crs_thumbnail'] = $request->file('crs_thumbnail')->store('Thumbnail', 'public');
+
             // set isPaid
             $validated['crs_isPaid'] = $validated['crs_price'] == 0 ? 0 : 1;
 
@@ -68,7 +85,7 @@ class CourseController
             'crs_code'        => 'required|string|max:255',
             'crs_category'    => 'required|string|max:255',
             'crs_description' => 'required|string',
-            'crs_thumbnail'   => 'required|string|max:255',
+            'crs_thumbnail'   => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
             'crs_type'        => 'required|string|max:255',
             'crs_price'       => 'required|numeric',
             'crs_duration'    => 'required|integer',
@@ -78,9 +95,27 @@ class CourseController
         // set isPaid
         $validated['crs_isPaid'] = $validated['crs_price'] == 0 ? 0 : 1;
 
+        // Check if user uploaded a new course
+        if ($request->hasFile('crs_thumbnail')) {
+
+            // Get existing file
+            $existingFile = $this->courseService->find($id);
+
+            // Delete old file
+            if ($existingFile->crs_thumbnail && Storage::disk('public')->exists($existingFile->crs_thumbnail)) {
+                Storage::disk('public')->delete($existingFile->crs_thumbnail);
+            }
+
+            // Upload new file
+            $validated['crs_thumbnail'] = $request->file('crs_thumbnail')->store('Thumbnail', 'public');
+        }
+
         $course = $this->courseService->update($id, $validated);
 
-        return response()->json($course);
+        return response()->json([
+            'status' => true,
+            'data' => $course
+        ]);
     }
 
     // 4) DELETE — delete

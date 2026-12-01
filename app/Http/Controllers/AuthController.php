@@ -17,8 +17,8 @@ class AuthController
     {
         $switch = $request->input('switch');
         try {
-            $switch = $request->input('switch');
 
+            // if 1 fail, all fail
             return DB::transaction(function () use ($request, $switch) {
 
                 // 0. Validate

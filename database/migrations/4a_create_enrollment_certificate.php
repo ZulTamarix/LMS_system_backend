@@ -11,10 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('user_certificate', function (Blueprint $table) {
+        Schema::create('enrollment_certificate', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('crt_usr_id')->nullable()->constrained('user')->onDelete('cascade');
-            $table->foreignId('crt_crs_id')->nullable()->constrained('course')->onDelete('cascade');
+            $table->foreignId('crt_erl_id')->constrained('enrollment')->cascadeOnDelete();
             $table->string('crt_no');
             $table->string('crt_date_completed');
             $table->string('crt_file');

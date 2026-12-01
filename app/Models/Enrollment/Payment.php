@@ -1,15 +1,14 @@
 <?php
 
-namespace App\Models\User;
+namespace App\Models\Enrollment;
 
 use Illuminate\Database\Eloquent\Model;
 
 class Payment extends Model
 {
-    protected $table = 'user_payment'; // 👈 database name
+    protected $table = 'enrollment_payment'; // 👈 database name
     protected $fillable = [
-        'pym_urs_id',
-        'pym_crs_id',
+        'pym_erl_id',
         'pym_price',
         'pym_paymentMethod',
         'pym_paymentNo',
