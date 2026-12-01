@@ -18,12 +18,23 @@ class EnrollmentService
         return Enrollment::create($data);
     }
 
-    // 3) PUT — update
+    // 3a) PUT — update
     public function update(string $id, array $data)
     {
         $enrollment = Enrollment::findOrFail($id);
 
         $enrollment->update($data);
+
+        return $enrollment;
+    }
+    // 3b) PUT — increment progress
+    public function increment(string $id, array $data)
+    {
+        $enrollment = Enrollment::findOrFail($id);
+
+        // $enrollment->erl_progress += $data['erl_progress'];
+        $enrollment->erl_progress = min(100, $enrollment->erl_progress + $data['erl_progress']); //prevent exceeding 100
+        $enrollment->save();
 
         return $enrollment;
     }

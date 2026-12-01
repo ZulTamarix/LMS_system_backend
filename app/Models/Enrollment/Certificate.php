@@ -11,6 +11,10 @@ class Certificate extends Model
         'crt_erl_id',
         'crt_no',
         'crt_date_completed',
-        'crt_file'
     ];
+
+    public function enrollment()
+    {
+        return $this->belongsTo(Enrollment::class, 'crt_erl_id');
+    }
 }

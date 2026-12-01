@@ -21,7 +21,7 @@ class ScoreService
         return Score::create($data);
     }
 
-    // 3) PUT — update
+    // 3a) PUT — decrement 'attempt'
     public function decrement(string $id)
     {
         $score = Score::findOrFail($id);
@@ -29,12 +29,20 @@ class ScoreService
 
         // Update 'scr_status' if attempt reaches 0
         if ($score->fresh()->scr_attempt == 0) {
-            $score->update([
-                'scr_status' => 'fail'
-            ]);
+            $this->updateStatus($id, 'failed');
         }
 
         return $score->fresh();
+    }
+    // 3b) PUT — Update 'status' to 'pass'
+    public function updateStatus(string $id, string $status)
+    {
+        $score = Score::findOrFail($id);
+        $score->update([
+            'scr_status' => $status
+        ]);
+
+        return $score;
     }
 
     // 4) DELETE — delete

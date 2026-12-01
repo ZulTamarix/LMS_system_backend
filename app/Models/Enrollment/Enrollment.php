@@ -3,6 +3,8 @@
 namespace App\Models\Enrollment;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Course\Course;
+use App\Models\User\User;
 
 class Enrollment extends Model
 {
@@ -13,4 +15,17 @@ class Enrollment extends Model
         'erl_progress',
         'erl_status'
     ];
+
+    public function certificate()
+    {
+        return $this->hasOne(Certificate::class, 'crt_erl_id');
+    }
+    public function course()
+    {
+        return $this->belongsTo(Course::class, 'erl_crs_id', 'id');
+    }
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'erl_usr_id', 'id');
+    }
 }

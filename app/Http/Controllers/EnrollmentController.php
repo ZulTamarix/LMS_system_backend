@@ -7,6 +7,7 @@ use App\Services\FileService;
 use App\Services\MaterialService;
 use App\Services\AssessmentService;
 use App\Services\ScoreService;
+use App\Services\CertificateService;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -22,6 +23,8 @@ class EnrollmentController
     protected $assessmentService;
     protected $scoreService;
 
+    protected $certificateService;
+
     public function __construct (
                                     EnrollmentService $enrollmentService, 
                                     
@@ -30,6 +33,8 @@ class EnrollmentController
 
                                     AssessmentService $assessmentService,
                                     ScoreService $scoreService,
+
+                                    CertificateService $cerService,
                                 )
     {
         $this->enrollmentService    = $enrollmentService;
@@ -37,6 +42,19 @@ class EnrollmentController
         $this->materialService      = $materialService;
         $this->assessmentService    = $assessmentService;
         $this->scoreService         = $scoreService;
+        $this->certificateService   = $cerService;
+    }
+
+    
+    // 0) SHOW — fetch by id
+    public function show(string $usrId)
+    {
+        $data = $this->certificateService->where_erlId($usrId);
+
+        return response()->json([
+            'status' => true,
+            'data' => $data
+        ]);
     }
 
     // 1) GET — fetch all
@@ -106,12 +124,14 @@ class EnrollmentController
         $validated = $request->validate([
             'fil_id'        => 'nullable|integer',
             'crs_id'        => 'nullable|integer',
-            'usr_id'        => 'nullable|integer',
+            'erl_id'        => 'nullable|integer',
             'erl_progress'  => 'nullable|integer',
         ]);
 
         // a. update progress
         if ($switch == 'progress') {
+
+            // if 1 fail, all fail
             $result = DB::transaction(function () use ($validated, $id) {
 
                 // a. Send to service
@@ -126,9 +146,9 @@ class EnrollmentController
                 return $enrollment;
             });
         }
-        // b. update status
-        else if ($switch == 'status') {
-            
+        // b. update status to 'phase_2
+        else if ($switch == 'phase_2') {
+            Log::info($validated['erl_id']);
             // if 1 fail, all fail
             $result = DB::transaction(function () use ($validated, $id) {
                 
@@ -136,14 +156,15 @@ class EnrollmentController
                     $validated['erl_status'] = 'phase_2';
                     $enrollment = $this->enrollmentService->update($id, $validated);
 
-                // 2. Create data for 'score' tabel based on course
+                // 2. Create data for 'score' table based on course
+
                     // a. Get assessments belonging to this course
                     $assessments = $this->assessmentService->where_courseId($validated['crs_id']);
                     // b. Create score records for each assessment
                     foreach ($assessments as $assessment) {
 
                         $scoreData = [
-                            'scr_usr_id' => $validated['usr_id'],
+                            'scr_erl_id' => $validated['erl_id'],
                             'scr_asm_id' => $assessment->id,
                             'scr_attempt' => 3,
                             'scr_score' => 0,
@@ -159,6 +180,30 @@ class EnrollmentController
             });
         }
 
+        // c. update status to 'phase_3'
+        else if ($switch == 'phase_3') {
+            
+            // if 1 fail, all fail
+            $result = DB::transaction(function () use ($validated, $id) {
+                
+                // a. Update enrollment status
+                $validated['erl_status'] = 'phase_3';
+                $enrollment = $this->enrollmentService->update($id, $validated);
+
+                // b. Create data for 'certificate' table based on enrollment
+                $letters = strtoupper(substr(str_shuffle('ABCDEFGHIJKLMNOPQRSTUVWXYZ'), 0, 2));
+                $number = random_int(100000, 999999);
+
+                $data = [
+                    'crt_erl_id' => $validated['erl_id'],
+                    'crt_no' => $letters . $number,
+                    'crt_date_completed' => now()->format('Y-m-d'),
+                ];
+                $this->certificateService->create($data);
+
+                return $enrollment;
+            });
+        }
         return response()->json([
             'status' => true,
             'data' => $result

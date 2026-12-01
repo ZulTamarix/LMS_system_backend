@@ -8,7 +8,7 @@ class Score extends Model
 {
     protected $table = 'enrollment_score'; // 👈 database name
     protected $fillable = [
-        'scr_usr_id',
+        'scr_erl_id',
         'scr_asm_id',
         'scr_attempt',
         'scr_score',

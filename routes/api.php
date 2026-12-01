@@ -10,6 +10,7 @@ use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\ScoreController;
+use App\Http\Controllers\CertificateController;
 
 
 // a. public
@@ -26,4 +27,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('file', FileController::class);
     Route::apiResource('enrollment', EnrollmentController::class);
     Route::apiResource('score', ScoreController::class);
+    Route::apiResource('certificate', CertificateController::class);
 });
