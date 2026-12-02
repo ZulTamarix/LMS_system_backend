@@ -11,6 +11,7 @@ use App\Http\Controllers\FileController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\ScoreController;
 use App\Http\Controllers\CertificateController;
+use App\Http\Controllers\PaymentController;
 
 
 // a. public
@@ -28,4 +29,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('enrollment', EnrollmentController::class);
     Route::apiResource('score', ScoreController::class);
     Route::apiResource('certificate', CertificateController::class);
+    Route::apiResource('payment', PaymentController::class);
 });

@@ -15,10 +15,12 @@ return new class extends Migration
             $table->id();
             $table->foreignId('pym_erl_id')->constrained('enrollment')->cascadeOnDelete();
             $table->decimal('pym_price', 10, 2);
-            $table->string('pym_paymentMethod');
-            $table->string('pym_paymentNo');
-            $table->string('pym_paymentDate');
-            $table->string('pym_paymentTime');
+            $table->string('pym_reason');
+            $table->string('pym_status');
+            $table->string('pym_payment_method')->nullable();
+            $table->string('pym_payment_no')->nullable()->unique();
+            $table->string('pym_payment_date')->nullable();
+            $table->string('pym_payment_time')->nullable();
             $table->timestamps();
         });
 }

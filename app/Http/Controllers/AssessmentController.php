@@ -82,14 +82,4 @@ class AssessmentController
 
         return response()->json($assessment);
     }
-
-    // 4) DELETE — delete
-    public function destroy(string $id)
-    {
-        $this->assessmentService->delete($id);
-
-        return response()->json([
-            'message' => 'Assessment deleted successfully'
-        ]);
-    }
 }

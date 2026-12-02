@@ -10,9 +10,11 @@ class Payment extends Model
     protected $fillable = [
         'pym_erl_id',
         'pym_price',
-        'pym_paymentMethod',
-        'pym_paymentNo',
-        'pym_paymentDate',
-        'pym_paymentTime',
+        'pym_status',
+        'pym_reason',
+        'pym_payment_method',
+        'pym_payment_no',
+        'pym_payment_date',
+        'pym_payment_time',
     ];
 }

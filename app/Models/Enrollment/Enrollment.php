@@ -28,4 +28,8 @@ class Enrollment extends Model
     {
         return $this->belongsTo(User::class, 'erl_usr_id', 'id');
     }
+    public function payment()
+    {
+        return $this->hasOne(Payment::class, 'pym_erl_id', 'id');
+    }
 }

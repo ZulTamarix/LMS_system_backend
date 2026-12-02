@@ -12,6 +12,7 @@ use App\Models\Course\Assessment;
 use App\Models\Course\Question;
 use App\Models\Enrollment\Enrollment;
 use App\Models\Enrollment\Material;
+use App\Models\Enrollment\Payment;
 
 
 class DatabaseSeeder extends Seeder
@@ -46,6 +47,8 @@ class DatabaseSeeder extends Seeder
             ['asm_crs_id' => 1, 'asm_title' => 'Web Development - Quiz 1',              'asm_question_total' => '5', 'asm_question_required' => '4', 'asm_timeLimit' => '30', 'asm_status' => 'active',     'asm_score' => '100', 'created_at' => now(), 'updated_at' => now()],
             ['asm_crs_id' => 1, 'asm_title' => 'Web Development - Final Assessment',    'asm_question_total' => '3', 'asm_question_required' => '2', 'asm_timeLimit' => '60', 'asm_status' => 'inactive',   'asm_score' => '80', 'created_at' => now(), 'updated_at' => now()],
             ['asm_crs_id' => 2, 'asm_title' => 'Laravel Fundamentals - Quiz 1',         'asm_question_total' => '1', 'asm_question_required' => '1', 'asm_timeLimit' => '45', 'asm_status' => 'active',     'asm_score' => '30', 'created_at' => now(), 'updated_at' => now()],
+            ['asm_crs_id' => 3, 'asm_title' => 'Godot Fundamentals - Quiz 1', 'asm_question_total' => '3', 'asm_question_required' => '2', 'asm_timeLimit' => '30', 'asm_status' => 'active', 'asm_score' => '60', 'created_at' => now(), 'updated_at' => now()],
+            ['asm_crs_id' => 3, 'asm_title' => 'Godot - Final Assessment', 'asm_question_total' => '4', 'asm_question_required' => '3', 'asm_timeLimit' => '45', 'asm_status' => 'active', 'asm_score' => '80', 'created_at' => now(), 'updated_at' => now()],
         ]);
         Question::insert([
             // Assessment ID 1 (5 questions)
@@ -59,24 +62,44 @@ class DatabaseSeeder extends Seeder
             ['qst_asm_id' => 2, 'qst_order' => '1', 'qst_question' => 'Which command starts a Laravel development server?', 'qst_option_A' => 'php artisan start', 'qst_option_B' => 'php artisan serve', 'qst_option_C' => 'php artisan run', 'qst_option_D' => 'php artisan launch', 'qst_answer' => 'B', 'created_at' => now(), 'updated_at' => now()],
             ['qst_asm_id' => 2, 'qst_order' => '2', 'qst_question' => 'Which file contains Laravel environment variables?', 'qst_option_A' => 'config.php', 'qst_option_B' => 'web.php', 'qst_option_C' => '.env', 'qst_option_D' => 'artisan.php', 'qst_answer' => 'C', 'created_at' => now(), 'updated_at' => now()],
             ['qst_asm_id' => 2, 'qst_order' => '3', 'qst_question' => 'Which Artisan command creates a model?', 'qst_option_A' => 'php artisan make:model', 'qst_option_B' => 'php artisan create:model', 'qst_option_C' => 'php artisan model:new', 'qst_option_D' => 'php artisan generate:model', 'qst_answer' => 'A', 'created_at' => now(), 'updated_at' => now()],
+       
+            // Assessment ID 4 (3 questions)
+            ['qst_asm_id' => 4, 'qst_order' => '1', 'qst_question' => 'What is Godot?', 'qst_option_A' => 'A game engine', 'qst_option_B' => 'A programming language', 'qst_option_C' => 'A database', 'qst_option_D' => 'An operating system', 'qst_answer' => 'A', 'created_at' => now(), 'updated_at' => now()],
+            ['qst_asm_id' => 4, 'qst_order' => '2', 'qst_question' => 'Which programming language is commonly used in Godot?', 'qst_option_A' => 'Java', 'qst_option_B' => 'GDScript', 'qst_option_C' => 'PHP', 'qst_option_D' => 'SQL', 'qst_answer' => 'B', 'created_at' => now(), 'updated_at' => now()],
+            ['qst_asm_id' => 4, 'qst_order' => '3', 'qst_question' => 'What is a Scene in Godot?', 'qst_option_A' => 'A database table', 'qst_option_B' => 'A script function', 'qst_option_C' => 'A collection of nodes', 'qst_option_D' => 'A texture file', 'qst_answer' => 'C', 'created_at' => now(), 'updated_at' => now()],
+
+            // Assessment ID 5 (4 questions)
+            ['qst_asm_id' => 5, 'qst_order' => '1', 'qst_question' => 'Which node is commonly used to control a 2D character?', 'qst_option_A' => 'Sprite2D', 'qst_option_B' => 'Camera2D', 'qst_option_C' => 'Area2D', 'qst_option_D' => 'CharacterBody2D', 'qst_answer' => 'D', 'created_at' => now(), 'updated_at' => now()],
+            ['qst_asm_id' => 5, 'qst_order' => '2', 'qst_question' => 'Which function runs every physics frame?', 'qst_option_A' => '_physics_process()', 'qst_option_B' => '_ready()', 'qst_option_C' => '_input()', 'qst_option_D' => '_process()', 'qst_answer' => 'A', 'created_at' => now(), 'updated_at' => now()],
+            ['qst_asm_id' => 5, 'qst_order' => '3', 'qst_question' => 'Which node is used to detect collisions in a 2D area?', 'qst_option_A' => 'Node2D', 'qst_option_B' => 'Area2D', 'qst_option_C' => 'CanvasLayer', 'qst_option_D' => 'Timer', 'qst_answer' => 'B', 'created_at' => now(), 'updated_at' => now()],
+            ['qst_asm_id' => 5, 'qst_order' => '4', 'qst_question' => 'Which keyword declares a variable in GDScript?', 'qst_option_A' => 'var', 'qst_option_B' => 'let', 'qst_option_C' => 'define', 'qst_option_D' => 'variable', 'qst_answer' => 'A', 'created_at' => now(), 'updated_at' => now()],
         ]);
         Enrollment::insert([
-            ['erl_usr_id' => 2, 'erl_crs_id' => 1, 'erl_progress' => 0, 'erl_status' => 'phase_1',  'created_at' => now(), 'updated_at' => now()],
-            ['erl_usr_id' => 2, 'erl_crs_id' => 2, 'erl_progress' => 0, 'erl_status' => 'phase_1',  'created_at' => now(), 'updated_at' => now()],
-            ['erl_usr_id' => 3, 'erl_crs_id' => 2, 'erl_progress' => 0, 'erl_status' => 'phase_1',  'created_at' => now(), 'updated_at' => now()],
+            ['erl_usr_id' => 2, 'erl_crs_id' => 1, 'erl_progress' => 0, 'erl_status' => 'pending',  'created_at' => now(), 'updated_at' => now()],
+            ['erl_usr_id' => 2, 'erl_crs_id' => 2, 'erl_progress' => 0, 'erl_status' => 'pending',  'created_at' => now(), 'updated_at' => now()],
+            ['erl_usr_id' => 2, 'erl_crs_id' => 3, 'erl_progress' => 0, 'erl_status' => 'phase_1',  'created_at' => now(), 'updated_at' => now()],
+            ['erl_usr_id' => 3, 'erl_crs_id' => 2, 'erl_progress' => 0, 'erl_status' => 'pending',  'created_at' => now(), 'updated_at' => now()],
         ]);
         
         Material::insert([
-            ['mat_erl_id' => 1, 'mat_fil_id' => 1, 'mat_status' => 'pending', 'created_at' => now(), 'updated_at' => now()],
-            ['mat_erl_id' => 1, 'mat_fil_id' => 2, 'mat_status' => 'pending', 'created_at' => now(), 'updated_at' => now()],
-            ['mat_erl_id' => 1, 'mat_fil_id' => 3, 'mat_status' => 'pending', 'created_at' => now(), 'updated_at' => now()],
-           
-            ['mat_erl_id' => 2, 'mat_fil_id' => 4, 'mat_status' => 'pending', 'created_at' => now(), 'updated_at' => now()],
-            ['mat_erl_id' => 2, 'mat_fil_id' => 5, 'mat_status' => 'pending', 'created_at' => now(), 'updated_at' => now()],
+            ['mat_erl_id' => 3, 'mat_fil_id' => 6, 'mat_status' => 'pending', 'created_at' => now(), 'updated_at' => now()],
 
-            ['mat_erl_id' => 3, 'mat_fil_id' => 1, 'mat_status' => 'pending', 'created_at' => now(), 'updated_at' => now()],
-            ['mat_erl_id' => 3, 'mat_fil_id' => 2, 'mat_status' => 'pending', 'created_at' => now(), 'updated_at' => now()],
-            ['mat_erl_id' => 3, 'mat_fil_id' => 3, 'mat_status' => 'pending', 'created_at' => now(), 'updated_at' => now()],
+            // ['mat_erl_id' => 1, 'mat_fil_id' => 1, 'mat_status' => 'pending', 'created_at' => now(), 'updated_at' => now()],
+            // ['mat_erl_id' => 1, 'mat_fil_id' => 2, 'mat_status' => 'pending', 'created_at' => now(), 'updated_at' => now()],
+            // ['mat_erl_id' => 1, 'mat_fil_id' => 3, 'mat_status' => 'pending', 'created_at' => now(), 'updated_at' => now()],
+           
+            // ['mat_erl_id' => 2, 'mat_fil_id' => 4, 'mat_status' => 'pending', 'created_at' => now(), 'updated_at' => now()],
+            // ['mat_erl_id' => 2, 'mat_fil_id' => 5, 'mat_status' => 'pending', 'created_at' => now(), 'updated_at' => now()],
+
+            // ['mat_erl_id' => 3, 'mat_fil_id' => 1, 'mat_status' => 'pending', 'created_at' => now(), 'updated_at' => now()],
+            // ['mat_erl_id' => 3, 'mat_fil_id' => 2, 'mat_status' => 'pending', 'created_at' => now(), 'updated_at' => now()],
+            // ['mat_erl_id' => 3, 'mat_fil_id' => 3, 'mat_status' => 'pending', 'created_at' => now(), 'updated_at' => now()],
+        ]);
+
+        Payment::insert([
+            ['pym_erl_id' => 1, 'pym_price' => 0, 'pym_status' => 'pending', 'pym_reason' => 'Course enrollment', 'created_at' => now(), 'updated_at' => now()],
+            ['pym_erl_id' => 2, 'pym_price' => 0, 'pym_status' => 'pending', 'pym_reason' => 'Course enrollment', 'created_at' => now(), 'updated_at' => now()],
+            ['pym_erl_id' => 4, 'pym_price' => 0, 'pym_status' => 'pending', 'pym_reason' => 'Assessment retake', 'created_at' => now(), 'updated_at' => now()],
         ]);
 
 

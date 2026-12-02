@@ -8,6 +8,7 @@ use App\Services\MaterialService;
 use App\Services\AssessmentService;
 use App\Services\ScoreService;
 use App\Services\CertificateService;
+use App\Services\PaymentService;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -24,10 +25,10 @@ class EnrollmentController
     protected $scoreService;
 
     protected $certificateService;
+    protected $paymentService;
 
     public function __construct (
                                     EnrollmentService $enrollmentService, 
-                                    
                                     FileService $fileService,
                                     MaterialService $materialService,
 
@@ -35,6 +36,7 @@ class EnrollmentController
                                     ScoreService $scoreService,
 
                                     CertificateService $cerService,
+                                    PaymentService $paymentService
                                 )
     {
         $this->enrollmentService    = $enrollmentService;
@@ -43,6 +45,7 @@ class EnrollmentController
         $this->assessmentService    = $assessmentService;
         $this->scoreService         = $scoreService;
         $this->certificateService   = $cerService;
+        $this->paymentService       = $paymentService;
     }
 
     
@@ -73,34 +76,61 @@ class EnrollmentController
             $validated = $request->validate([
                 'erl_usr_id' => 'required|integer',
                 'erl_crs_id' => 'required|integer',
+                'version' => 'required|string',
             ]);
-
             $validated['erl_progress'] = 0;
-            $validated['erl_status'] = 'phase_1';
 
             $result = DB::transaction(function () use ($validated) {
+                if($validated['version'] == 'paid') {
 
-                // 1. Create enrollment
-                $enrollment = $this->enrollmentService->create($validated);
+                    // 0. Set status
+                    $validated['erl_status'] = 'pending';
 
-               // 2. Get files belonging to this course
-                $files = $this->fileService->where_courseId($validated['erl_crs_id']);
+                    // 1. Create enrollment
+                    $enrollment = $this->enrollmentService->create($validated);
 
-                // 3. Create score records for each file
-                foreach ($files as $file) {
-
-                    $materialData = [
-                        'mat_erl_id' => $enrollment->id,
-                        'mat_fil_id' => $file->id,
-                        'mat_status' => 'pending'
+                    // 2. Create payment record
+                    $payment = [
+                        'pym_erl_id' => $enrollment->id,
+                        'pym_price' => 0,
+                        'pym_status' => 'pending',
+                        'pym_reason' => 'Course enrollment',
+                        'pym_payment_method' => null,
+                        'pym_payment_no' => null,
+                        'pym_payment_date' => null,
+                        'pym_payment_time' => null
                     ];
+                    $this->paymentService->create($payment);
 
-                    // Send to service
-                    $this->materialService->create($materialData);
+                    return $enrollment;
+                }
+                else {
+                    // 0. Set status
+                    $validated['erl_status'] = 'phase_1';
 
+                    // 1. Create enrollment
+                    $enrollment = $this->enrollmentService->create($validated);
+
+                    // 2. Get files belonging to this course
+                    $files = $this->fileService->where_courseId($validated['erl_crs_id']);
+
+                    // 3. Create score records for each file
+                    foreach ($files as $file) {
+
+                        $materialData = [
+                            'mat_erl_id' => $enrollment->id,
+                            'mat_fil_id' => $file->id,
+                            'mat_status' => 'pending'
+                        ];
+
+                        // Send to service
+                        $this->materialService->create($materialData);
+
+                    }
+
+                    return $enrollment;
                 }
 
-                return $enrollment;
             });
 
             return response()->json([

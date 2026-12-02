@@ -53,17 +53,8 @@ class AssessmentService
     public function update(string $id, array $data)
     {
         $course = Assessment::findOrFail($id);
-
         $course->update($data);
 
         return $course;
-    }
-
-    // 4) DELETE — delete
-    public function delete(string $id)
-    {
-        $course = Assessment::findOrFail($id);
-
-        return $course->delete();
     }
 }
