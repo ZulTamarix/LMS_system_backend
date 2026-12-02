@@ -45,10 +45,10 @@ class DatabaseSeeder extends Seeder
         ]);
         Assessment::insert([
             ['asm_crs_id' => 1, 'asm_title' => 'Web Development - Quiz 1',              'asm_question_total' => '5', 'asm_question_required' => '4', 'asm_timeLimit' => '30', 'asm_status' => 'active',     'asm_score' => '100', 'created_at' => now(), 'updated_at' => now()],
-            ['asm_crs_id' => 1, 'asm_title' => 'Web Development - Final Assessment',    'asm_question_total' => '3', 'asm_question_required' => '2', 'asm_timeLimit' => '60', 'asm_status' => 'inactive',   'asm_score' => '80', 'created_at' => now(), 'updated_at' => now()],
-            ['asm_crs_id' => 2, 'asm_title' => 'Laravel Fundamentals - Quiz 1',         'asm_question_total' => '1', 'asm_question_required' => '1', 'asm_timeLimit' => '45', 'asm_status' => 'active',     'asm_score' => '30', 'created_at' => now(), 'updated_at' => now()],
-            ['asm_crs_id' => 3, 'asm_title' => 'Godot Fundamentals - Quiz 1', 'asm_question_total' => '3', 'asm_question_required' => '2', 'asm_timeLimit' => '30', 'asm_status' => 'active', 'asm_score' => '60', 'created_at' => now(), 'updated_at' => now()],
-            ['asm_crs_id' => 3, 'asm_title' => 'Godot - Final Assessment', 'asm_question_total' => '4', 'asm_question_required' => '3', 'asm_timeLimit' => '45', 'asm_status' => 'active', 'asm_score' => '80', 'created_at' => now(), 'updated_at' => now()],
+            ['asm_crs_id' => 1, 'asm_title' => 'Web Development - Final Assessment',    'asm_question_total' => '3', 'asm_question_required' => '2', 'asm_timeLimit' => '60', 'asm_status' => 'inactive',   'asm_score' => '80',  'created_at' => now(), 'updated_at' => now()],
+            ['asm_crs_id' => 2, 'asm_title' => 'Laravel Fundamentals - Quiz 1',         'asm_question_total' => '1', 'asm_question_required' => '1', 'asm_timeLimit' => '45', 'asm_status' => 'active',     'asm_score' => '30',  'created_at' => now(), 'updated_at' => now()],
+            ['asm_crs_id' => 3, 'asm_title' => 'Godot Fundamentals - Quiz 1',           'asm_question_total' => '3', 'asm_question_required' => '2', 'asm_timeLimit' => '30', 'asm_status' => 'active',     'asm_score' => '60',  'created_at' => now(), 'updated_at' => now()],
+            ['asm_crs_id' => 3, 'asm_title' => 'Godot - Final Assessment',              'asm_question_total' => '4', 'asm_question_required' => '3', 'asm_timeLimit' => '45', 'asm_status' => 'inactive',   'asm_score' => '80',  'created_at' => now(), 'updated_at' => now()],
         ]);
         Question::insert([
             // Assessment ID 1 (5 questions)
