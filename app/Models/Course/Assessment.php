@@ -2,6 +2,7 @@
 
 namespace App\Models\Course;
 
+use App\Models\Enrollment\Payment;
 use Illuminate\Database\Eloquent\Model;
 
 use App\Models\Enrollment\Score;
@@ -14,9 +15,10 @@ class Assessment extends Model
         'asm_crs_id',
         'asm_title',
         'asm_question_total',
+        'asm_question_required',
         'asm_timeLimit',
+        'asm_price_retake',
         'asm_status',
-        'asm_score'
     ];
     
     public function course()
@@ -30,6 +32,10 @@ class Assessment extends Model
     public function score()
     {
         return $this->hasOne(Score::class, 'scr_asm_id', 'id');
+    }
+    public function payment()
+    {
+        return $this->hasOne(Payment::class, 'pym_asm_id', 'id');
     }
 
 }

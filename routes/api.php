@@ -12,7 +12,7 @@ use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\ScoreController;
 use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\PaymentController;
-
+use App\Http\Controllers\DashboardController;
 
 // a. public
 Route::post('/login', [AuthController::class, 'login']); 
@@ -30,4 +30,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('score', ScoreController::class);
     Route::apiResource('certificate', CertificateController::class);
     Route::apiResource('payment', PaymentController::class);
+
+    Route::apiResource('dashboard', DashboardController::class);
 });

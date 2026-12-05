@@ -2,6 +2,7 @@
 
 namespace App\Models\Enrollment;
 
+use App\Models\Course\Assessment;
 use Illuminate\Database\Eloquent\Model;
 
 class Payment extends Model
@@ -9,6 +10,7 @@ class Payment extends Model
     protected $table = 'enrollment_payment'; // 👈 database name
     protected $fillable = [
         'pym_erl_id',
+        'pym_asm_id',
         'pym_price',
         'pym_status',
         'pym_reason',
@@ -17,4 +19,10 @@ class Payment extends Model
         'pym_payment_date',
         'pym_payment_time',
     ];
+    
+    public function assessment()
+    {
+        return $this->hasOne(Assessment::class, 'id', 'pym_asm_id');
+    }
+
 }

@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('enrollment_certificate', function (Blueprint $table) {
             $table->id();
             $table->foreignId('crt_erl_id')->constrained('enrollment')->cascadeOnDelete();
-            $table->string('crt_no')->unique();
+            $table->string('crt_no', 8)->unique();
             $table->string('crt_date_completed');
             $table->timestamps();
         });

@@ -44,6 +44,21 @@ class ScoreService
 
         return $score;
     }
+    // 3c) PUT — Update 'attempt' to 3
+    public function increment(string $erl_id, string $asm_id)
+    {
+        $score = Score::
+              where('scr_erl_id', $erl_id)
+            ->where('scr_asm_id', $asm_id)
+            ->firstOrFail();
+
+        $score->update([
+            'scr_attempt' => 3,
+            'scr_status' => 'pending'
+        ]);
+
+        return $score;
+    }
 
     // 4) DELETE — delete
     public function delete(string $id)

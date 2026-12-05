@@ -45,8 +45,8 @@ class AssessmentController
                 'asm_question_total'     => 'required|integer|min:1',
                 'asm_question_required'  => 'required|integer|min:1',
                 'asm_timeLimit'          => 'required|integer|min:1',
+                'asm_price_retake'       => 'required|integer|min:1',
                 'asm_status'             => 'required|string|in:active,inactive',
-                'asm_score'              => 'required|numeric|min:0',
             ]);
 
             // Send to service
@@ -74,8 +74,8 @@ class AssessmentController
             'asm_question_total'     => 'required|integer|min:1',
             'asm_question_required'  => 'required|integer|min:1',
             'asm_timeLimit'          => 'required|integer|min:1',
+            'asm_price_retake'       => 'required|integer|min:1',
             'asm_status'             => 'required|string|in:active,inactive',
-            'asm_score'              => 'required|numeric|min:0',
         ]);
 
         $assessment = $this->assessmentService->update($id, $validated);

@@ -38,7 +38,7 @@ class AssessmentService
             ->pluck('scr_asm_id');
 
         // 3. Get assessments
-        return Assessment::with('course', 'questions', 'score')->whereIn('id', $asm_ids)->get();
+        return Assessment::with('questions', 'score', 'payment', 'course', 'course.enrollment')->whereIn('id', $asm_ids)->get();
     }
 
 

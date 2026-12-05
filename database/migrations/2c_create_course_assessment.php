@@ -18,8 +18,8 @@ return new class extends Migration
             $table->integer('asm_question_total');
             $table->integer('asm_question_required');
             $table->integer('asm_timeLimit');
+            $table->decimal('asm_price_retake', 10, 2);
             $table->string('asm_status');
-            $table->integer('asm_score');
             $table->timestamps();
         });
     }
