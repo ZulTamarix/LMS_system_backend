@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('scr_erl_id')->constrained('enrollment')->cascadeOnDelete();
             $table->foreignId('scr_asm_id')->constrained('course_assessment')->cascadeOnDelete();
             $table->integer('scr_attempt');
-            $table->integer('scr_score');
+            $table->string('scr_score');
             $table->string('scr_status');
             $table->timestamps();
         });

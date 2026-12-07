@@ -24,5 +24,9 @@ class Payment extends Model
     {
         return $this->hasOne(Assessment::class, 'id', 'pym_asm_id');
     }
+    public function enrollment()
+    {
+        return $this->belongsTo(Enrollment::class, 'pym_erl_id', 'id');
+    }
 
 }

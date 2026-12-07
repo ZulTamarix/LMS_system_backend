@@ -21,7 +21,16 @@ class ScoreService
         return Score::create($data);
     }
 
-    // 3a) PUT — decrement 'attempt'
+    // 3a) PUT - update normal
+    public function update(string $id, array $data)
+    {
+        $score = Score::findOrFail($id);
+
+        $score->update($data);
+
+        return $score;
+    }
+    // 3b) PUT — decrement 'attempt'
     public function decrement(string $id)
     {
         $score = Score::findOrFail($id);
@@ -34,7 +43,7 @@ class ScoreService
 
         return $score->fresh();
     }
-    // 3b) PUT — Update 'status' to 'pass'
+    // 3c) PUT — Update 'status' to 'pass'
     public function updateStatus(string $id, string $status)
     {
         $score = Score::findOrFail($id);
@@ -44,7 +53,7 @@ class ScoreService
 
         return $score;
     }
-    // 3c) PUT — Update 'attempt' to 3
+    // 3d) PUT — Update 'attempt' to 3
     public function increment(string $erl_id, string $asm_id)
     {
         $score = Score::

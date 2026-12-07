@@ -13,9 +13,11 @@ use App\Http\Controllers\ScoreController;
 use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ReportController;
 
 // a. public
 Route::post('/login', [AuthController::class, 'login']); 
+Route::apiResource('report', ReportController::class);
 
 // b. protected
 Route::middleware('auth:sanctum')->group(function () {
@@ -32,4 +34,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('payment', PaymentController::class);
 
     Route::apiResource('dashboard', DashboardController::class);
+    // Route::apiResource('report', ReportController::class);
 });

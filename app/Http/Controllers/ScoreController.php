@@ -45,12 +45,18 @@ class ScoreController
             'erl_id'        => 'nullable|integer',
             'crs_id'        => 'nullable|integer',
             'erl_progress'  => 'nullable|integer',
+            'scr_score'     => 'nullable|string'
         ]);
 
         if($switch == 'attempt') {
 
-            // Send to service
+            // a) Decrement
             $score = $this->scoreService->decrement($id);
+            // b) Set score
+            $data = [
+                'scr_score' => $validated['scr_score']
+            ];
+            $score = $this->scoreService->update($id, $data);
 
             return response()->json($score);
         }
@@ -58,20 +64,25 @@ class ScoreController
 
             // if 1 fail, all fail
             DB::transaction(function () use ($id, $validated) {
-                // a. set status
+                // a) set status
                 $this->scoreService->updateStatus($id, 'passed');
-                
-                // b. Get total assessments belonging to this course
+                // b) Set score
+                $data = [
+                    'scr_score' => $validated['scr_score']
+                ];
+                $this->scoreService->update($id, $data);
+
+                // c) Get total assessments belonging to this course
                 $assessments = $this->assessmentService->where_courseId($validated['crs_id']);
                 $assessments_total = $assessments->where('asm_status', '!=', 'inactive')->count();
 
-                // c) add progress percentage based on (50% / assessment_total)
+                // d) add progress percentage based on (50% / assessment_total)
                 $progress = ceil(50 / $assessments_total);
 
-                // d. get current enrollment.erl_progress
+                // d) get current enrollment.erl_progress
                 $assessments = $this->assessmentService->where_courseId($validated['crs_id']);
 
-                // e. increase progress
+                // e) increase progress
                 $erl_id = $validated['erl_id'];
                 $updated = [
                     'erl_progress' => $progress,
