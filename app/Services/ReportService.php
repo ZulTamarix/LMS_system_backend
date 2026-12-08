@@ -9,6 +9,7 @@ use App\Models\Enrollment\Enrollment;
 use App\Models\Enrollment\Payment;
 use App\Models\Enrollment\Score;
 use Illuminate\Support\Facades\Log;
+use Carbon\Carbon;
 
 use App\Models\User\User;
 
@@ -21,15 +22,19 @@ class ReportService
         {
             // get course based on 'usr_id'
             $crs_id = Enrollment::where('erl_usr_id', $usr_id)->pluck('erl_crs_id');
-            $data =  Course::with('enrollment')
-                            ->whereBetween('created_at', [$start, $end])
+            $data =  Course::with('enrollment', 'category')
+                            // ->whereBetween('created_at', [$start, $end])
+                            ->whereBetween('created_at', [
+                                Carbon::parse($start)->startOfDay(),
+                                Carbon::parse($end)->endOfDay()
+                            ])
                             ->whereIn('id', $crs_id)
                             ->get()
                             ->map(function ($course) {
                                 return [
                                     'id' => $course->id,
                                     'title' => $course->crs_title,
-                                    'category' => $course->crs_category,
+                                    'category' => $course->category->cat_name,
                                     'date_enrollment' => $course->enrollment->created_at->format('Y-m-d'),
                                     'progress' => $course->enrollment->erl_progress,
                                     'status' => $course->enrollment->erl_status,
@@ -48,7 +53,11 @@ class ReportService
 
 
             $data =  Assessment::with('score', 'course')
-                            ->whereBetween('created_at', [$start, $end])
+                            // ->whereBetween('created_at', [$start, $end])
+                            ->whereBetween('created_at', [
+                                Carbon::parse($start)->startOfDay(),
+                                Carbon::parse($end)->endOfDay()
+                            ])
                             ->whereIn('id', $asm_id)
                             ->get()
                             ->map(function ($assessment) {
@@ -69,10 +78,13 @@ class ReportService
         public function staff_certificate(string $start, string $end, string $usr_id)
         {
             // get enrollment based on 'usr_id'
-            $erl_id = Enrollment::where('erl_usr_id', $usr_id)->pluck('erl_crs_id');
-
+            $erl_id = Enrollment::where('erl_usr_id', $usr_id)->pluck('id');
             $data =  Certificate::with('enrollment.course')
-                            ->whereBetween('created_at', [$start, $end])
+                            // ->whereBetween('created_at', [$start, $end])
+                            ->whereBetween('created_at', [
+                                Carbon::parse($start)->startOfDay(),
+                                Carbon::parse($end)->endOfDay()
+                            ])
                             ->whereIn('crt_erl_id', $erl_id)
                             ->get()
                             ->map(function ($certificate) {
@@ -83,30 +95,22 @@ class ReportService
                                     'date_issued' => $certificate->created_at->format('Y-m-d')
                                   ];
                             });
-
             return $data;
         }   
         // d) 
         public function staff_payment(string $start, string $end, string $usr_id)
         {
             // get enrollment based on 'usr_id'
-            $erl_id = Enrollment::where('erl_usr_id', $usr_id)->pluck('erl_crs_id');
+            $erl_id = Enrollment::where('erl_usr_id', $usr_id)->pluck('id');
 
             $data =  Payment::with('enrollment.course')
-                            ->whereBetween('created_at', [$start, $end])
+                            // ->whereBetween('created_at', [$start, $end])
+                            ->whereBetween('created_at', [
+                                Carbon::parse($start)->startOfDay(),
+                                Carbon::parse($end)->endOfDay()
+                            ])
                             ->whereIn('pym_erl_id', $erl_id)
-                            ->get()
-                            ->map(function ($payment) {
-                                return [
-                                    'id' => $payment->id,
-                                    'payment_ID' => $payment->pym_payment_no,
-                                    'type' => $payment->pym_reason,
-                                    'course' => $payment->course->crs_title,
-                                    'amount' => $payment->pym_price,
-                                    'date_payment' => $payment->pym_payment_date,
-                                    'status' => $payment->pym_status,
-                                  ];
-                            });
+                            ->get();
 
             return $data;
         }
@@ -119,14 +123,18 @@ class ReportService
         public function admin_enrollment(string $start, string $end)
         {
             $data = Enrollment::with('user', 'course')
-                    ->whereBetween('created_at', [$start, $end])
+                    // ->whereBetween('created_at', [$start, $end])
+                    ->whereBetween('created_at', [
+                        Carbon::parse($start)->startOfDay(),
+                        Carbon::parse($end)->endOfDay()
+                    ])
                     ->get()
                     ->map(function ($enrollment) {
                         return [
                             'id' => $enrollment->id,
                             'learner' => $enrollment->user->usr_name,
                             'title' => $enrollment->course->crs_title,
-                            'payment' => $enrollment->course->crs_isPaid,
+                            'payment' => $enrollment->course->crs_type,
                             'date_enrollment' => $enrollment->created_at->format('Y-m-d'),
                             'progress' => $enrollment->erl_progress,
                             'status' => $enrollment->erl_status
@@ -140,7 +148,11 @@ class ReportService
         {
             $data = Payment::with('enrollment', 'enrollment.user', 'enrollment.course')
                     ->where('pym_status','paid')
-                    ->whereBetween('created_at', [$start, $end])
+                    // ->whereBetween('created_at', [$start, $end])
+                    ->whereBetween('created_at', [
+                        Carbon::parse($start)->startOfDay(),
+                        Carbon::parse($end)->endOfDay()
+                    ])
                     ->get()
                     ->map(function ($payment) {
                         return [
@@ -167,7 +179,11 @@ class ReportService
                         $query->where('erl_progress', '!=', 100);
                     },
                 ])
-                ->whereBetween('created_at', [$start, $end])
+                // ->whereBetween('created_at', [$start, $end])
+                ->whereBetween('created_at', [
+                    Carbon::parse($start)->startOfDay(),
+                    Carbon::parse($end)->endOfDay()
+                ])
                 ->get()
                 ->map(function ($course) {
 
@@ -179,7 +195,7 @@ class ReportService
                     return [
                         'id' => $course->id,
                         'title' => $course->crs_title,
-                        'type' => $course->crs_isPaid,
+                        'type' => $course->crs_type,
                         'total_learner' => $course->total_learner,
                         'completed' => $course->completed,
                         'in_progress' => $course->in_progress,

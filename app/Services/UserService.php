@@ -9,7 +9,7 @@ class UserService
     // 1c) GET — fetch all
     public function getAll()
     {
-        return User::where('usr_role', 'user')->get();
+        return User::get();
     }
 
     // 1b) GET — fetch single user

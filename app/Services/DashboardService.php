@@ -106,7 +106,7 @@ class DashboardService
                     return [
                         'id' => $course->id,
                         'crs_title' => $course->crs_title,
-                        'crs_category' => $course->crs_category,
+                        'category' => $course->category->cat_name,
                         'created_date' => $course->created_at->format('Y-m-d')
                     ];
                 });

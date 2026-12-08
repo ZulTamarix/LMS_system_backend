@@ -28,6 +28,16 @@ class AssessmentService
     // 1d) For enrolled course
     public function with_enrollment(string $usr_id)
     {
+        // // 1. Get enrollment IDs belonging to user
+        // $enrollment_ids = Enrollment::where('erl_usr_id', $usr_id)
+        //     ->pluck('id');
+
+        // // 2. Get assessment IDs from score table
+        // $asm_ids = Score::whereIn('scr_erl_id', $enrollment_ids)
+        //     ->pluck('scr_asm_id');
+
+        // // 3. Get assessments
+        // return Assessment::with('questions', 'score', 'payment', 'course', 'course.enrollment')->whereIn('id', $asm_ids)->get();
 
         // 1. Get enrollment IDs belonging to user
         $enrollment_ids = Enrollment::where('erl_usr_id', $usr_id)
@@ -38,7 +48,19 @@ class AssessmentService
             ->pluck('scr_asm_id');
 
         // 3. Get assessments
-        return Assessment::with('questions', 'score', 'payment', 'course', 'course.enrollment')->whereIn('id', $asm_ids)->get();
+        return Assessment::with([
+                'questions',
+                'score' => function ($query) use ($enrollment_ids) {
+                    $query->whereIn('scr_erl_id', $enrollment_ids);
+                },
+                'payment' => function ($query) use ($enrollment_ids) {
+                    $query->whereIn('pym_erl_id', $enrollment_ids);
+                },
+                'course',
+                'course.enrollment'
+            ])
+            ->whereIn('id', $asm_ids)
+            ->get();
     }
 
 

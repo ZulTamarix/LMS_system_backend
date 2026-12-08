@@ -9,6 +9,7 @@ use App\Services\AssessmentService;
 use App\Services\ScoreService;
 use App\Services\CertificateService;
 use App\Services\PaymentService;
+use App\Services\CourseService;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -27,6 +28,8 @@ class EnrollmentController
     protected $certificateService;
     protected $paymentService;
 
+    protected $courseService;
+
     public function __construct (
                                     EnrollmentService $enrollmentService, 
                                     FileService $fileService,
@@ -36,7 +39,9 @@ class EnrollmentController
                                     ScoreService $scoreService,
 
                                     CertificateService $cerService,
-                                    PaymentService $paymentService
+                                    PaymentService $paymentService,
+
+                                    CourseService $courseService,
                                 )
     {
         $this->enrollmentService    = $enrollmentService;
@@ -46,6 +51,7 @@ class EnrollmentController
         $this->scoreService         = $scoreService;
         $this->certificateService   = $cerService;
         $this->paymentService       = $paymentService;
+        $this->courseService        = $courseService;
     }
 
     
@@ -74,9 +80,9 @@ class EnrollmentController
     {
         try {
             $validated = $request->validate([
-                'erl_usr_id' => 'required|integer',
-                'erl_crs_id' => 'required|integer',
-                'version' => 'required|string',
+                'erl_usr_id'    => 'required|integer',
+                'erl_crs_id'    => 'required|integer',
+                'version'       => 'required|string',
             ]);
             $validated['erl_progress'] = 0;
 
@@ -160,13 +166,14 @@ class EnrollmentController
 
         // a. update progress
         if ($switch == 'progress') {
+                Log::info($id);
+                Log::info($validated);
 
             // if 1 fail, all fail
             $result = DB::transaction(function () use ($validated, $id) {
 
                 // a. Send to service
                 $enrollment = $this->enrollmentService->update($id, $validated);
-                
                 // b. Update 'enrollment_material' status based on 'fil_id'
                 $this->materialService->updateStatus(
                     $validated['fil_id'],
@@ -178,16 +185,14 @@ class EnrollmentController
         }
         // b. update status to 'phase_2
         else if ($switch == 'phase_2') {
-            Log::info($validated['erl_id']);
             // if 1 fail, all fail
             $result = DB::transaction(function () use ($validated, $id) {
                 
-                // 1. Update enrollment status
+                // 2. Update enrollment status
                     $validated['erl_status'] = 'phase_2';
                     $enrollment = $this->enrollmentService->update($id, $validated);
 
-                // 2. Create data for 'score' table based on course
-
+                // 3. Create data for 'score' table based on course
                     // a. Get assessments belonging to this course
                     $assessments = $this->assessmentService->where_courseId($validated['crs_id']);
                     // b. Create score records for each assessment

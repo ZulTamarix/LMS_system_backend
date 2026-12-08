@@ -12,14 +12,14 @@ class Course extends Model
     protected $fillable = [
         'crs_title',
         'crs_code',
-        'crs_category',
+        'crs_cat_id',
         'crs_description',
         'crs_thumbnail',
         'crs_type',
-        'crs_isPaid',
         'crs_price',
         'crs_duration',
         'crs_status',
+        'crs_isAssessment'
     ];
 
 
@@ -34,5 +34,9 @@ class Course extends Model
     public function enrollments()
     {
         return $this->hasMany(Enrollment::class, 'erl_crs_id', 'id');
+    }
+    public function category()
+    {
+        return $this->belongsTo(Category::class, 'crs_cat_id', 'id');
     }
 }

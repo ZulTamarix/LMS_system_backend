@@ -13,6 +13,7 @@ class CertificateService
         return Enrollment::with (
                                     'certificate',
                                     'course',
+                                    'course.category',
                                     'user'
                                 )
             ->where('erl_usr_id', $usrId)

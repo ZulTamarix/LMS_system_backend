@@ -127,12 +127,28 @@ class PaymentController
                 ];
                 $payment = $this->paymentService->update($id, $data);
 
-                // 2. Update enrollment status  
-                $data = [
-                    'erl_status' => 'phase_1',
-                ];
-                $payment = $this->enrollmentService->update($validated['erl_id'], $data);
+                // 2. 
+                    // a. Update enrollment status  
+                    $data = [
+                        'erl_status' => 'phase_1',
+                    ];
+                    $payment = $this->enrollmentService->update($validated['erl_id'], $data);
+                    // b. Get files belonging to this course
+                    $files = $this->fileService->where_courseId($validated['erl_crs_id']);
 
+                    // c. Create score records for each file
+                    foreach ($files as $file) {
+
+                        $materialData = [
+                            'mat_erl_id' => $validated['erl_id'],
+                            'mat_fil_id' => $file->id,
+                            'mat_status' => 'pending'
+                        ];
+
+                        // Send to service
+                        $this->materialService->create($materialData);
+
+                    }
 
                 return $payment;
             }

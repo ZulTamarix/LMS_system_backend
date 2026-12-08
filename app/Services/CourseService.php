@@ -12,12 +12,21 @@ class CourseService
     {
         return Course::all();
     }
+    public function where_Id(string $id)
+    {
+        return Course::find($id);
+    }
     // 1b) Included 'file'
     public function with_file()
     {
-        return Course::with('files')->get();
+        return Course::with('files', 'category')->get();
     }
-    // 1c) For enrolled course
+    // 1c) Only if has assessmnet
+    public function where_without_assessment()
+    {
+        return Course::where('crs_isAssessment', 1)->get();
+    }
+    // 1d) For enrolled course
     public function with_enrollment(string $usr_id, string $extra)
     {
         // 'ALL' --> courses + enrollment status
@@ -27,7 +36,7 @@ class CourseService
                 ->pluck('erl_crs_id')
                 ->toArray();
 
-            return Course::withCount(['enrollments as total_learner'])->get()->map(function ($course) use ($enrolled_ids) {
+            return Course::with('category')->withCount(['enrollments as total_learner'])->get()->map(function ($course) use ($enrolled_ids) {
 
                 $course->isEnrolled = in_array($course->id, $enrolled_ids)
                     ? true
@@ -39,10 +48,23 @@ class CourseService
         // 'MYSELF' --> original code (call 'file')
         else if ($extra == 'myself') {
 
-            $crs_id = Enrollment::where('erl_usr_id', $usr_id)
-                ->pluck('erl_crs_id');
+            // $crs_id = Enrollment::where('erl_usr_id', $usr_id)
+                // ->pluck('erl_crs_id');
 
-            return Course::with('files', 'enrollment', 'files.material')->withCount(['enrollments as total_learner'])->whereIn('id', $crs_id)->get();
+            // return Course::with('files', 'enrollment', 'files.material')->withCount(['enrollments as total_learner'])->whereIn('id', $crs_id)->get();
+            return Course::with([
+                'files.material' => function ($query) use ($usr_id) {
+                    $query->whereIn('mat_erl_id', Enrollment::where('erl_usr_id', $usr_id)->pluck('id'));
+                },
+                'enrollment' => function ($query) use ($usr_id) {
+                    $query->where('erl_usr_id', $usr_id);
+                }
+            ])
+            ->withCount(['enrollments as total_learner'])
+            ->whereHas('enrollment', function ($query) use ($usr_id) {
+                $query->where('erl_usr_id', $usr_id);
+            })
+            ->get();
         }
     }
 

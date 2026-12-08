@@ -21,4 +21,13 @@ class User extends Model
         'usr_password',
         'usr_status',
     ];
+
+    
+    // 👇 Sort 'role' in asc order 'GLOBALLY'
+    protected static function booted()
+    {
+        static::addGlobalScope('ordered', function ($query) {
+            $query->orderBy('usr_role', 'desc');
+        });
+    }
 }

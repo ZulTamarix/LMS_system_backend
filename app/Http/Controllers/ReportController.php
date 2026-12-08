@@ -28,7 +28,6 @@ class ReportController
         // date
         $start = $request->input('start');
         $end = $request->input('end');
-
         if ($switch == 'staff') {
             if($feature == 'course') {
                 $data =  $this->reportService->staff_course($start, $end, $usr_id);

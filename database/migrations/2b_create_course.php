@@ -14,14 +14,14 @@ return new class extends Migration
         Schema::create('course', function (Blueprint $table) {
             $table->id();
             $table->string('crs_title');
-            $table->string('crs_code');
-            $table->string('crs_category');
+            $table->string('crs_code', 8)->unique();
+            $table->foreignId('crs_cat_id')->nullable()->constrained('course_category')->onDelete('cascade');
             $table->longText('crs_description');
             $table->string('crs_thumbnail');
             $table->string('crs_type');
-            $table->integer('crs_isPaid');
             $table->decimal('crs_price', 10, 2);
             $table->integer('crs_duration');
+            $table->integer('crs_isAssessment');
             $table->string('crs_status');
             $table->timestamps();
         });

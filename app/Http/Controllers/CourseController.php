@@ -31,11 +31,19 @@ class CourseController
             ]);
         }
         else if ($switch == 'admin') {
-
-            return response()->json([
-                'status' => true,
-                'data' => $this->courseService->with_file()
-            ]);
+            if($extra == 'crs_isAssessment') {
+                return response()->json([
+                    'status' => true,
+                    'data' => $this->courseService->where_without_assessment()
+                ]);
+            }
+            else {
+                return response()->json([
+                    'status' => true,
+                    'data' => $this->courseService->with_file()
+                ]);
+            }
+        
         }
     }
 
@@ -44,23 +52,26 @@ class CourseController
     {
         try {
             $validated = $request->validate([
-                'crs_title'       => 'required|string|max:255',
-                'crs_code'        => 'required|string|max:255',
-                'crs_category'    => 'required|string|max:255',
-                'crs_description' => 'required|string',
-                'crs_thumbnail'   => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
-                'crs_type'        => 'required|string|max:255',
-                'crs_price'       => 'required|numeric|min:0',
-                'crs_duration'    => 'required|integer',
-                'crs_status'      => 'required|string',
+                'crs_title'         => 'required|string|max:255',
+                'crs_code'          => 'required|string|max:255',
+                'crs_cat_id'        => 'required|integer',
+                'crs_description'   => 'required|string',
+                'crs_thumbnail'     => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
+                'crs_type'          => 'required|string|max:255',
+                'crs_price'         => 'required|numeric|min:0',
+                'crs_duration'      => 'required|integer',
+                'crs_status'        => 'required|string',
+                'crs_isAssessment'  => 'required|integer',
             ]);
             
             // Upload file to storage/app/public/Thumbnail
             $validated['crs_thumbnail'] = $request->file('crs_thumbnail')->store('Thumbnail', 'public');
 
-            // set isPaid
-            $validated['crs_isPaid'] = $validated['crs_price'] == 0 ? 0 : 1;
-
+            // b. Create data for 'crs_code'
+            $letters = strtoupper(substr(str_shuffle('ABCDEFGHIJKLMNOPQRSTUVWXYZ'), 0, 2));
+            $number = random_int(100000, 999999);
+            $validated['crs_code'] = $letters . $number;
+            
             // Send to service
             $course = $this->courseService->create($validated);
 
@@ -81,19 +92,16 @@ class CourseController
     public function update(Request $request, string $id)
     {
         $validated = $request->validate([
-            'crs_title'       => 'required|string|max:255',
-            'crs_code'        => 'required|string|max:255',
-            'crs_category'    => 'required|string|max:255',
-            'crs_description' => 'required|string',
-            'crs_thumbnail'   => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
-            'crs_type'        => 'required|string|max:255',
-            'crs_price'       => 'required|numeric',
-            'crs_duration'    => 'required|integer',
-            'crs_status'      => 'required|string',
+            'crs_title'         => 'required|string|max:255',
+            'crs_cat_id'        => 'required|integer',
+            'crs_description'   => 'required|string',
+            'crs_thumbnail'     => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'crs_type'          => 'required|string|max:255',
+            'crs_price'         => 'required|numeric',
+            'crs_duration'      => 'required|integer',
+            'crs_status'        => 'required|string',
+            'crs_isAssessment'  => 'required|integer',
         ]);
-
-        // set isPaid
-        $validated['crs_isPaid'] = $validated['crs_price'] == 0 ? 0 : 1;
 
         // Check if user uploaded a new course
         if ($request->hasFile('crs_thumbnail')) {
