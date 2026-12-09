@@ -29,12 +29,13 @@ class DatabaseSeeder extends Seeder
             ['usr_role' => 'admin', 'usr_name' => 'John Doe',    'usr_phoneNo' => '0123456789', 'usr_email' => 'admin',             'usr_company' => 'ABC Technologies Sdn Bhd',    'usr_username' => 'johndoe',    'usr_password' => bcrypt('abc123'), 'usr_status' => 'active', 'created_at' => now(), 'updated_at' => now()],
             ['usr_role' => 'user',  'usr_name' => 'Jane Smith',  'usr_phoneNo' => '0134567890', 'usr_email' => 'learner',           'usr_company' => 'XYZ Solutions Sdn Bhd',       'usr_username' => 'janesmith',  'usr_password' => bcrypt('abc123'), 'usr_status' => 'active', 'created_at' => now(), 'updated_at' => now()],
             ['usr_role' => 'user',  'usr_name' => 'Michael Tan', 'usr_phoneNo' => '0145678901', 'usr_email' => 'learner_2',         'usr_company' => 'TechPro Sdn Bhd',             'usr_username' => 'michaeltan', 'usr_password' => bcrypt('abc123'), 'usr_status' => 'active', 'created_at' => now(), 'updated_at' => now()],
+            ['usr_role' => 'user',  'usr_name' => 'Zulhazmi',    'usr_phoneNo' => '0145678901', 'usr_email' => 'developer',         'usr_company' => 'TechPro Sdn Bhd',             'usr_username' => 'michaeltan', 'usr_password' => bcrypt('abc123'), 'usr_status' => 'active', 'created_at' => now(), 'updated_at' => now()],
         ]);
-        Category::insert([
-            ['cat_name' => 'programming', 'created_at' => now(), 'updated_at' => now()],
-            ['cat_name' => 'technology', 'created_at' => now(), 'updated_at' => now()],
-            ['cat_name' => 'science', 'created_at' => now(), 'updated_at' => now()],
-        ]);
+        // Category::insert([
+        //     ['cat_name' => 'programming', 'created_at' => now(), 'updated_at' => now()],
+        //     ['cat_name' => 'technology', 'created_at' => now(), 'updated_at' => now()],
+        //     ['cat_name' => 'science', 'created_at' => now(), 'updated_at' => now()],
+        // ]);
         // Course::insert([
         //     ['crs_title' => 'Web Development Fundamentals', 'crs_code' => 'WE183101',      'crs_cat_id' => 1, 'crs_thumbnail' => 'Thumbnail/thumbnail_sample_1.jpg', 'crs_type' => 'paid', 'crs_price' => 199.00, 'crs_duration' => 30, 'crs_status' => 'active',   'crs_isAssessment' => 1,  'crs_description' => "Learn the fundamentals of HTML, CSS and JavaScript.\nExplore how websites are structured and developed.\nUnderstand responsive design and modern web practices.\nBuild your own interactive website from scratch.", 'created_at' => now(), 'updated_at' => now()],
         //     ['crs_title' => 'Introduction to Laravel',      'crs_code' => 'LA265013',      'crs_cat_id' => 1, 'crs_thumbnail' => 'Thumbnail/thumbnail_sample_2.jpg', 'crs_type' => 'paid', 'crs_price' => 299.00, 'crs_duration' => 45, 'crs_status' => 'active',   'crs_isAssessment' => 1,  'crs_description' => "Get started with the Laravel PHP framework.\nLearn routing, controllers and model relationships.\nExplore database migrations and Eloquent ORM.\nBuild secure and scalable web applications.", 'created_at' => now(), 'updated_at' => now()],

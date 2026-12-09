@@ -45,7 +45,7 @@ class AssessmentController
                 'asm_question_total'     => 'required|integer|min:1',
                 'asm_question_required'  => 'required|integer|min:1',
                 'asm_timeLimit'          => 'required|integer|min:1',
-                'asm_price_retake'       => 'required|integer|min:1',
+                'asm_price_retake'       => 'required|numeric|min:1',
                 'asm_status'             => 'required|string|in:active,inactive',
             ]);
 
@@ -74,7 +74,7 @@ class AssessmentController
             'asm_question_total'     => 'required|integer|min:1',
             'asm_question_required'  => 'required|integer|min:1',
             'asm_timeLimit'          => 'required|integer|min:1',
-            'asm_price_retake'       => 'required|integer|min:1',
+            'asm_price_retake'       => 'required|numeric|min:1',
             'asm_status'             => 'required|string|in:active,inactive',
         ]);
 
