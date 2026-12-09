@@ -57,7 +57,9 @@ class AssessmentService
                     $query->whereIn('pym_erl_id', $enrollment_ids);
                 },
                 'course',
-                'course.enrollment'
+                'course.enrollment' => function ($query) use ($usr_id) {
+                    $query->where('erl_usr_id', $usr_id);
+                }
             ])
             ->whereIn('id', $asm_ids)
             ->get();

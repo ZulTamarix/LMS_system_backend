@@ -24,7 +24,7 @@ class CourseService
     // 1c) Only if has assessmnet
     public function where_without_assessment()
     {
-        return Course::where('crs_isAssessment', 1)->get();
+        return Course::where('crs_isAssessment', 1)->where('crs_status', 'inactive')->get();
     }
     // 1d) For enrolled course
     public function with_enrollment(string $usr_id, string $extra)

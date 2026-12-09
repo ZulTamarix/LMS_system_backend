@@ -23,8 +23,8 @@ class PaymentService
     {
         return Enrollment::with (
                                     'course',
-                                    'payment',
-                                    'payment.assessment'
+                                    'payments',
+                                    'payments.assessment'
                                 )
             ->where('erl_usr_id', $usrId)
             ->whereHas('payment')

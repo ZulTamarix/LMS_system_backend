@@ -110,7 +110,18 @@ class ReportService
                                 Carbon::parse($end)->endOfDay()
                             ])
                             ->whereIn('pym_erl_id', $erl_id)
-                            ->get();
+                            ->get()
+                            ->map(function ($payment) {
+                                return [
+                                    'id' => $payment->id,
+                                    'payment_ID' => $payment->pym_payment_no,
+                                    'type' => $payment->pym_reason,
+                                    'course' => $payment->enrollment->course->crs_title,
+                                    'amount' => $payment->pym_price,
+                                    'date_payment' => $payment->pym_payment_date,
+                                    'status' => $payment->pym_status,
+                                  ];
+                            });
 
             return $data;
         }

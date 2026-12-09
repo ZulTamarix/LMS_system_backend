@@ -84,8 +84,8 @@ class UserController
             
             'usr_name'     => 'required|string|max:255',
             'usr_phoneNo'  => 'required|string|max:255',
-            'usr_email'    => 'required|email|max:255',
-            // 'usr_email'    => 'required|max:255',
+            // 'usr_email'    => 'required|email|max:255',
+            'usr_email'    => 'required|max:255',
             'usr_company'  => 'required|string|max:255',
             'usr_username' => 'required|string|max:255',
             'usr_password' => 'required|string|min:6|max:255',

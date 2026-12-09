@@ -32,4 +32,8 @@ class Enrollment extends Model
     {
         return $this->hasOne(Payment::class, 'pym_erl_id', 'id');
     }
+    public function payments()
+    {
+        return $this->hasMany(Payment::class, 'pym_erl_id', 'id');
+    }
 }
