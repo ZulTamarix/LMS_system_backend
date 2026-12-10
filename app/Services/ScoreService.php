@@ -9,10 +9,15 @@ use Illuminate\Support\Facades\Log;
 
 class ScoreService
 {
-    // 1) GET — fetch all
+    // 1a) GET — fetch all
     public function getAll(string $qst_crs_id)
     {
         return Score::get();
+    }    
+    // 1b) Get material based on 'enrollment'
+    public function where_enrollId(string $erl_id)
+    {
+        return Score::where('scr_erl_id', $erl_id)->get();
     }
 
     // 2) POST — create

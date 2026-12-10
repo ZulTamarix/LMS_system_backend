@@ -24,7 +24,7 @@ class CourseService
     // 1c) Only if has assessmnet
     public function where_without_assessment()
     {
-        return Course::where('crs_isAssessment', 1)->where('crs_status', 'inactive')->get();
+        return Course::where('crs_isAssessment', 1)->get();
     }
     // 1d) For enrolled course
     public function with_enrollment(string $usr_id, string $extra)
@@ -36,25 +36,43 @@ class CourseService
                 ->pluck('erl_crs_id')
                 ->toArray();
 
-            return Course::with('category')->withCount(['enrollments as total_learner'])->get()->map(function ($course) use ($enrolled_ids) {
+            return Course::with('category')
+                        ->withCount(['enrollments as total_learner'])
+                        ->whereHas('files')
+                        ->where(function ($query) {
+                        $query->where('crs_isAssessment', 0)
+                            ->orWhereHas('assessments');
+                        })
+                        ->get()
+                        ->map(function ($course) use ($enrolled_ids) {
 
-                $course->isEnrolled = in_array($course->id, $enrolled_ids)
-                    ? true
-                    : false;
+                            $course->isEnrolled = in_array($course->id, $enrolled_ids)
+                                ? true
+                                : false;
 
-                return $course;
-            });
+                            return $course;
+                        }
+            );
         }
         // 'MYSELF' --> original code (call 'file')
         else if ($extra == 'myself') {
 
-            // $crs_id = Enrollment::where('erl_usr_id', $usr_id)
-                // ->pluck('erl_crs_id');
-
-            // return Course::with('files', 'enrollment', 'files.material')->withCount(['enrollments as total_learner'])->whereIn('id', $crs_id)->get();
             return Course::with([
-                'files.material' => function ($query) use ($usr_id) {
-                    $query->whereIn('mat_erl_id', Enrollment::where('erl_usr_id', $usr_id)->pluck('id'));
+                // only fetch if it has material
+                'files' => function ($query) use ($usr_id) {
+                    $query->whereHas('material', function ($query) use ($usr_id) {
+                        $query->whereIn(
+                            'mat_erl_id',
+                            Enrollment::where('erl_usr_id', $usr_id)->pluck('id')
+                        );
+                    })->with([
+                        'material' => function ($query) use ($usr_id) {
+                            $query->whereIn(
+                                'mat_erl_id',
+                                Enrollment::where('erl_usr_id', $usr_id)->pluck('id')
+                            );
+                        }
+                    ]);
                 },
                 'enrollment' => function ($query) use ($usr_id) {
                     $query->where('erl_usr_id', $usr_id);

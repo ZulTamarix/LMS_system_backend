@@ -28,5 +28,6 @@ class Payment extends Model
     {
         return $this->belongsTo(Enrollment::class, 'pym_erl_id', 'id');
     }
+    
 
 }

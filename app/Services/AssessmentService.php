@@ -23,22 +23,11 @@ class AssessmentService
     // 1c) Get assessment based on 'course'
     public function where_courseId(string $courseId)
     {
-        return Assessment::where('asm_crs_id', $courseId)->get();
+        return Assessment::where('asm_crs_id', $courseId)->where('asm_status', 'active')->get();
     }
     // 1d) For enrolled course
     public function with_enrollment(string $usr_id)
     {
-        // // 1. Get enrollment IDs belonging to user
-        // $enrollment_ids = Enrollment::where('erl_usr_id', $usr_id)
-        //     ->pluck('id');
-
-        // // 2. Get assessment IDs from score table
-        // $asm_ids = Score::whereIn('scr_erl_id', $enrollment_ids)
-        //     ->pluck('scr_asm_id');
-
-        // // 3. Get assessments
-        // return Assessment::with('questions', 'score', 'payment', 'course', 'course.enrollment')->whereIn('id', $asm_ids)->get();
-
         // 1. Get enrollment IDs belonging to user
         $enrollment_ids = Enrollment::where('erl_usr_id', $usr_id)
             ->pluck('id');

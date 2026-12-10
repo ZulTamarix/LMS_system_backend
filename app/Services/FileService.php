@@ -15,7 +15,7 @@ class FileService
     // 1b) Get file based on 'course'
     public function where_courseId(string $courseId)
     {
-        return File::where('fil_crs_id', $courseId)->get();
+        return File::where('fil_crs_id', $courseId)->where('fil_status', 'active')->get();
     }
 
     // 2) POST — create

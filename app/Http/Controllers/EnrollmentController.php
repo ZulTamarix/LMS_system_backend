@@ -183,8 +183,10 @@ class EnrollmentController
                 return $enrollment;
             });
         }
+
         // b. update status to 'phase_2
         else if ($switch == 'phase_2') {
+            
             // if 1 fail, all fail
             $result = DB::transaction(function () use ($validated, $id) {
                 
@@ -193,7 +195,7 @@ class EnrollmentController
                     $enrollment = $this->enrollmentService->update($id, $validated);
 
                 // 3. Create data for 'score' table based on course
-                    // a. Get assessments belonging to this course
+                    // a. Get score belonging to this enrollment
                     $assessments = $this->assessmentService->where_courseId($validated['crs_id']);
                     // b. Create score records for each assessment
                     foreach ($assessments as $assessment) {

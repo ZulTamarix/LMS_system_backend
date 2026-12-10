@@ -26,6 +26,10 @@ class Course extends Model
     public function files()
     {
         return $this->hasMany(File::class, 'fil_crs_id', 'id');
+    }  
+    public function assessments()
+    {
+        return $this->hasMany(Assessment::class, 'asm_crs_id', 'id');
     }
     public function enrollment()
     {
@@ -38,5 +42,5 @@ class Course extends Model
     public function category()
     {
         return $this->belongsTo(Category::class, 'crs_cat_id', 'id');
-    }
+    }  
 }

@@ -4,23 +4,19 @@ namespace App\Services;
 
 use App\Models\Enrollment\Payment;
 use App\Models\Enrollment\Enrollment;
+use Illuminate\Support\Facades\Log;
 
 class PaymentService
 {
     // 1a) GET — fetch all
     public function getAll()
     {
-        return Enrollment::with (
-                                    'course',
-                                    'user',
-                                    'payment'
-                                )
-            ->whereHas('payment')
-            ->get();
+        return Payment::with('enrollment', 'enrollment.user', 'enrollment.course')->get();
     }
     // 1b) Get payment based on 'usr_id'
     public function with_usrId(string $usrId)
     {
+    log::info($usrId);
         return Enrollment::with (
                                     'course',
                                     'payments',
