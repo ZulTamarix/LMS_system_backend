@@ -19,7 +19,8 @@ class Course extends Model
         'crs_price',
         'crs_duration',
         'crs_status',
-        'crs_isAssessment'
+        'crs_isAssessment',
+        'crs_isPublish',
     ];
 
 

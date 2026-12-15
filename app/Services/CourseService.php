@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Services;
+use Illuminate\Support\Facades\Storage;
 
 use App\Models\Course\Course;
 use App\Models\Enrollment\Enrollment;
@@ -19,12 +20,12 @@ class CourseService
     // 1b) Included 'file'
     public function with_file()
     {
-        return Course::with('files', 'category')->get();
+        return Course::with('files.course', 'category')->get();
     }
     // 1c) Only if has assessmnet
     public function where_without_assessment()
     {
-        return Course::where('crs_isAssessment', 1)->get();
+        return Course::where('crs_isAssessment', 1)->where('crs_isPublish', 0)->get();
     }
     // 1d) For enrolled course
     public function with_enrollment(string $usr_id, string $extra)
@@ -43,6 +44,7 @@ class CourseService
                         $query->where('crs_isAssessment', 0)
                             ->orWhereHas('assessments');
                         })
+                        ->where('crs_isPublish', 1)
                         ->get()
                         ->map(function ($course) use ($enrolled_ids) {
 
@@ -108,6 +110,12 @@ class CourseService
     {
         $course = Course::findOrFail($id);
 
+        // Delete physical file from storage
+        if ($course->crs_thumbnail && Storage::disk('public')->exists($course->crs_thumbnail)) {
+            Storage::disk('public')->delete($course->crs_thumbnail);
+        }
+
+        // Delete database record
         return $course->delete();
     }
 
@@ -115,5 +123,6 @@ class CourseService
     public function find(string $id)
     {
         return Course::findOrFail($id);
+        
     }
 }

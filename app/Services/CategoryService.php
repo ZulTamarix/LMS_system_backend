@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Course\Category;
+use App\Models\Course\Course;
 
 class CategoryService
 {
@@ -32,6 +33,11 @@ class CategoryService
     public function delete(string $id)
     {
         $category = Category::findOrFail($id);
+
+        // Check whether any course is using this category
+        if (Course::where('crs_cat_id', $id)->exists()) {
+            return false;
+        }
 
         return $category->delete();
     }

@@ -63,9 +63,17 @@ class CategoryController
     // 4) DELETE — delete
     public function destroy(string $id)
     {
-        $this->categoryService->delete($id);
+        $deleted = $this->categoryService->delete($id);
+
+        if (!$deleted) {
+            return response()->json([
+                'isDeleted' => false,
+                'message' => '❌ Cannot delete category because it is being used by one or more courses.'
+            ], 422);
+        }
 
         return response()->json([
+            'isDeleted' => true,
             'message' => 'Category deleted successfully'
         ]);
     }

@@ -3,16 +3,23 @@
 namespace App\Http\Controllers;
 
 use App\Services\AssessmentService;
+use App\Services\QuestionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 
 class AssessmentController
 {
     protected $assessmentService;
+    protected $questionService;
 
-    public function __construct(AssessmentService $assessmentService)
+    public function __construct (
+                                    AssessmentService $assessmentService,
+                                    QuestionService $questionService,
+                                )
     {
         $this->assessmentService = $assessmentService;
+        $this->questionService = $questionService;
     }
 
     // 1a) GET — fetch all
@@ -81,5 +88,22 @@ class AssessmentController
         $assessment = $this->assessmentService->update($id, $validated);
 
         return response()->json($assessment);
+    }
+
+    // 4) DELETE — delete
+    public function destroy(string $id)
+    {
+        DB::transaction(function () use ($id) {
+            // 1. delete assessment
+            $this->assessmentService->delete($id);
+
+            // 2. delete every question related to this assessment
+            $this->questionService->delete_by_assessment([$id]);
+
+            return response()->json([
+                'message' => 'Assessment deleted successfully'
+            ]);
+        });
+
     }
 }

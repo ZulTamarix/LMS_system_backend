@@ -21,8 +21,9 @@ return new class extends Migration
             $table->string('crs_type');
             $table->decimal('crs_price', 10, 2);
             $table->integer('crs_duration');
-            $table->integer('crs_isAssessment');
             $table->string('crs_status');
+            $table->integer('crs_isAssessment');
+            $table->integer('crs_isPublish');
             $table->timestamps();
         });
     }

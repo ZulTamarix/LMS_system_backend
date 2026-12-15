@@ -3,17 +3,33 @@
 namespace App\Http\Controllers;
 
 use App\Services\CourseService;
+use App\Services\AssessmentService;
+use App\Services\QuestionService;
+use App\Services\FileService;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 
 class CourseController
 {
     protected $courseService;
+    protected $assessmentService;
+    protected $questionService;
+    protected $fileService;
 
-    public function __construct(CourseService $courseService)
+    public function __construct (
+                                    CourseService $courseService,
+                                    AssessmentService $assessmentService,
+                                    QuestionService $questionService,
+                                    FileService $fileService
+                                ) 
     {
         $this->courseService = $courseService;
+        $this->assessmentService = $assessmentService;
+        $this->questionService = $questionService;
+        $this->fileService = $fileService;
     }
 
     // 1) GET — fetch all
@@ -62,6 +78,7 @@ class CourseController
                 'crs_duration'      => 'required|integer',
                 'crs_status'        => 'required|string',
                 'crs_isAssessment'  => 'required|integer',
+                'crs_isPublish'     => 'required|integer',
             ]);
             
             // Upload file to storage/app/public/Thumbnail
@@ -101,6 +118,7 @@ class CourseController
             'crs_duration'      => 'required|integer',
             'crs_status'        => 'required|string',
             'crs_isAssessment'  => 'required|integer',
+            'crs_isPublish'     => 'required|integer',
         ]);
 
         // Check if user uploaded a new course
@@ -129,10 +147,22 @@ class CourseController
     // 4) DELETE — delete
     public function destroy(string $id)
     {
-        $this->courseService->delete($id);
+        DB::transaction(function () use ($id) {
+            // 1. delete course
+            $this->courseService->delete($id);
 
-        return response()->json([
-            'message' => 'Course deleted successfully'
-        ]);
+            // 2. delete file related to this 'course'
+            $this->fileService->delete_by_course($id);
+
+            // 3. delete assessment related to this 'course'
+            $asmId = $this->assessmentService->delete_by_course($id);
+
+            // 4. delete question related to this 'assessment'
+            $this->questionService->delete_by_assessment($asmId);
+
+            return response()->json([
+                'message' => 'Course deleted successfully'
+            ]);
+        });
     }
 }

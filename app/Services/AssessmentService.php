@@ -55,7 +55,6 @@ class AssessmentService
     }
 
 
-
     // 2) POST — create
     public function create(array $data)
     {
@@ -69,5 +68,21 @@ class AssessmentService
         $course->update($data);
 
         return $course;
+    }
+
+    // 4) DELETE — delete
+    public function delete(string $id)
+    {
+        $assessment = Assessment::findOrFail($id);
+
+        return $assessment->delete();
+    }
+    public function delete_by_course(string $crsId)
+    {
+        // return Assessment::where('asm_crs_id', $crsId)->delete();
+        $ids = Assessment::where('asm_crs_id', $crsId)->pluck('id');
+        Assessment::whereIn('id', $ids)->delete();
+
+        return $ids;
     }
 }

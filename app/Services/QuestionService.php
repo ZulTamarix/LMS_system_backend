@@ -42,10 +42,8 @@ class QuestionService
     }
 
     // 4) DELETE — delete
-    public function delete(string $id)
+    public function delete_by_assessment($asmId)
     {
-        $course = Question::findOrFail($id);
-
-        return $course->delete();
+        return Question::whereIn('qst_asm_id', $asmId)->delete();
     }
 }

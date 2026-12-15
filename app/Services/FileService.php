@@ -47,6 +47,22 @@ class FileService
         // Delete database record
         return $file->delete();
     }
+    public function delete_by_course(string $crsId)
+    {
+        $files = File::where('fil_crs_id', $crsId)->get();
+
+        foreach ($files as $file) {
+            // Delete physical file from storage
+            if ($file->fil_file && Storage::disk('public')->exists($file->fil_file)) {
+                Storage::disk('public')->delete($file->fil_file);
+            }
+
+            // Delete database record
+            $file->delete();
+        }
+
+        return true;
+    }
 
     // 5) FIND
     public function find(string $id)
